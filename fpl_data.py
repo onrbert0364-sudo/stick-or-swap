@@ -269,8 +269,14 @@ def missed_recent(s, pid):
         and sum(a * b for a, b in zip(mins, w)) / sum(w) < 60
 
 
-def five_if_playing(s, pid):
-    return round(sum(project(s, pid, g, s.rates, full=True) or 0 for g in range(s.target, min(38, s.target + 4) + 1)), 1)
+def five_if_back(s, pid):
+    """Five-gameweek estimate if he starts the next game.
+    From GW7-13 of 2026/27 (28 Dec 2026): 141 such players who started the next game were shown
+    10.5 on average, would have been 18.3 playing every minute, and scored 13.8. That is 42% of
+    the way up. The 213 who didn't start scored 7.1 against 8.1 shown."""
+    full = sum(project(s, pid, g, s.rates, full=True) or 0 for g in range(s.target, min(38, s.target + 4) + 1))
+    shown = sum(x or 0 for x in s.proj[pid])
+    return round(shown + 0.42 * (full - shown), 1)
 
 
 def availability(p):

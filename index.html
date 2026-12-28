@@ -60,8 +60,11 @@ function compare(){const R=$('result');R.replaceChildren();if(!sell){$('out').fo
  if(g<=0){v='Stick with '+sell.n+'.';s=`He projects ${sell.v} over the next five gameweeks. ${b.n} projects ${b.v}.`}
  else if(g<=CLOSE){v='Stick. It\'s too close to call.';s=`${b.n} projects ${b.v} over the next five gameweeks, against ${sell.v} for ${sell.n}.`}
  else{v=`Swap ${sell.n} for ${b.n}.`;s=`${b.n} projects ${b.v} over the next five gameweeks, against ${sell.v} for ${sell.n}. Good use of a free transfer.`}
+ const back=ok.filter(p=>p.r&&p.r-sell.v>CLOSE).sort((a,b)=>b.r-a.r)[0];
+ if(g>CLOSE&&sell.r&&b.v-sell.r<=CLOSE){v=`It depends whether ${sell.n} is back.`;s=`On recent minutes, ${b.n} projects ${b.v} over the next five gameweeks, against ${sell.v} for ${sell.n}. If ${sell.n} starts the next game, there's little in it.`}
+ else if(chosen&&g<=CLOSE&&back){v=`It depends whether ${back.n} starts.`;s=`On recent minutes, stick: ${sell.n} projects ${sell.v} over the next five gameweeks, against ${back.v} for ${back.n}. If ${back.n} starts the next game, the swap looks better.`}
  c.append(el('p','verdict',v),el('p','',s));[...rows,sell].filter(p=>p.w).forEach(p=>c.append(el('p','warn',p.n+': '+p.w)));
- [...rows,sell].filter(p=>p.r).forEach(p=>c.append(el('p','warn',`${p.n} has missed recent games, which lowers his projection. If he's back in the team and plays every minute, it would be about ${p.r.toFixed(1)} over five gameweeks.`)));
+ [...rows,sell].filter(p=>p.r).forEach(p=>c.append(el('p','warn',`${p.n} has missed recent games, which lowers his projection. If he starts the next one, expect nearer ${p.r.toFixed(1)} over five gameweeks, going by similar players this season.`)));
  rows.filter(p=>p.c>budget).forEach(p=>c.append(el('p','warn',p.n+' is '+money(p.c-budget)+' over your budget.')));c.append(table([...rows,sell]));
  const tr=el('div','track');if(g>CLOSE)tr.append(el('p','dim',sell.a<75?'He may not play, so a 4-point hit could be justified.':'A 4-point hit usually isn\'t worth it. Past swaps gained about 3 points on average.'));
  tr.append(el('p','dim','Check that you\'ll have no more than three players from one club, and that your selling price matches the price shown.'));

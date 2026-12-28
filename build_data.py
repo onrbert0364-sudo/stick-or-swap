@@ -17,7 +17,7 @@ def payload(s):
                     "t": p["team"], "p": p["element_type"], "c": p["now_cost"], "x": F.next_pts(s, i), "v": F.five_pts(s, i),
                     "pts": p["total_points"], "a": round(F.availability(p) * 100), "w": p.get("news") or "",
                     "k": p.get("penalties_order") == 1, "o": p["selected_by_percent"],
-                    **({"r": F.five_if_playing(s, i)} if F.missed_recent(s, i) else {}),
+                    **({"r": F.five_if_back(s, i)} if F.missed_recent(s, i) else {}),
                     "fx": [[f["gw"], f["opp"], int(f["home"]), f["fdr"]] for f in fx]})
     return {"gw": s.target, "current": s.current, "deadline": s.deadline, "stale": s.stale,
             "updated": datetime.fromtimestamp(s.fetched, timezone.utc).isoformat(timespec="minutes"),
