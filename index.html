@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stick or Swap: transfer checker for FPL managers</title><meta name="description" content="A free transfer checker for FPL managers. Pick a player to sell and see whether to stick or swap."><link rel="icon" href="data:,">
+<style>
+:root{--ink:#14213a;--dim:#5a6579;--line:#d5dbe3;--bg:#f3f5f8;--card:#fff;--go:#0b6b4b;--go2:#e3f3ec;--warn:#8a4b00;--warn2:#fff1dc}
+@media(prefers-color-scheme:dark){:root{--ink:#eaf0f7;--dim:#a3b0c2;--line:#33405a;--bg:#101829;--card:#19233a;--go:#5fd3a4;--go2:#17392f;--warn:#ffc27a;--warn2:#3a2a14}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:720px;margin:auto;padding:24px 16px 48px}h1{font-size:clamp(28px,7vw,40px);line-height:1.1;margin:0 0 6px;letter-spacing:-.02em;text-wrap:balance}h2{font-size:20px;margin:32px 0 10px}
+p{margin:0 0 12px}.dim{color:var(--dim);font-size:15px}.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+label,.lab{display:block;font-weight:600;margin:16px 0 6px}label:first-child{margin-top:0}
+input{width:100%;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--dim);border-radius:7px;padding:11px 12px}
+.pick{position:relative}.menu{position:absolute;z-index:5;left:0;right:0;top:100%;background:var(--card);border:1px solid var(--dim);border-radius:7px;margin-top:3px;max-height:290px;overflow:auto;box-shadow:0 8px 24px #0003}
+.menu div{padding:9px 12px;cursor:pointer;display:flex;justify-content:space-between;gap:10px}.menu div[aria-selected=true],.menu div:hover{background:var(--go2)}
+button{font:inherit;font-weight:600;border-radius:7px;border:1px solid var(--dim);background:var(--card);color:var(--ink);padding:11px 16px;cursor:pointer}
+button.main{background:var(--go);border-color:var(--go);color:var(--card);width:100%;margin-top:20px}button.small{padding:5px 10px;font-size:14px}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.tag{background:var(--go2);border-radius:7px;padding:4px 4px 4px 11px;display:flex;align-items:center;gap:6px}.tag button{border:0;background:none;padding:4px 8px}
+.verdict{font-size:23px;line-height:1.3;font-weight:700;margin:0 0 8px;text-wrap:balance}.warn{background:var(--warn2);color:var(--warn);border-radius:7px;padding:9px 12px;margin:10px 0;font-size:15px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}th{font-weight:500;color:var(--dim);font-size:14px}th,td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left;padding-left:0}
+tr.me td{color:var(--dim)}td small{display:block;color:var(--dim)}.track{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+li{margin-bottom:8px}a{color:var(--go)}
+</style></head><body><div class="wrap">
+<header><h1>Stick or Swap</h1><p>A free transfer checker for FPL managers</p><p class="dim" id="when">Loading player data</p></header>
+<main><div class="card"><form id="form">
+<label for="out">Player to sell</label><div class="pick"><input id="out" role="combobox" aria-expanded="false" autocomplete="off" placeholder="Start typing a name"></div><div class="tags" id="outTag"></div>
+<label for="in">Players to bring in <span class="dim">(up to 3, or leave empty for suggestions)</span></label><div class="pick"><input id="in" role="combobox" aria-expanded="false" autocomplete="off" placeholder="Start typing a name"></div><div class="tags" id="inTags"></div>
+<label for="bank">Money in the bank (£m)</label><input id="bank" type="number" inputmode="decimal" min="0" max="50" step="0.1" value="0.0">
+<button class="main" id="go">Compare</button></form></div>
+<section id="result" aria-live="polite"></section>
+<section id="saved"></section>
+<h2>How good is it?</h2>
+<ul style="padding-left:20px"><li>Replayed over Gameweeks 6 to 17 of 2026/27, swaps chosen this way gained about 3 points over five gameweeks. 59% came out ahead of keeping the player.</li>
+<li>Swaps chosen on recent form gained almost nothing, and 50% came out ahead.</li>
+<li>So this tilts the odds. It doesn't predict the future, and some spells went backwards.</li>
+<li>It uses minutes, expected goals and assists, defensive points, bonus and fixtures. It doesn't know about rotation hints or press conferences.</li></ul>
+</main><footer class="dim" style="margin-top:32px"><p>Free, and made by a fan. Not affiliated with or endorsed by the Premier League or Fantasy Premier League. Checks you save stay in this browser.</p></footer></div>
+<script>
+const $=i=>document.getElementById(i),POS={1:'Goalkeeper',2:'Defender',3:'Midfielder',4:'Forward'},CLOSE=3,KEY='sos-saved';
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const norm=s=>s.replace(/ø/gi,'o').replace(/ß/g,'ss').replace(/ł/gi,'l').replace(/đ/gi,'d').replace(/ı/g,'i').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/['’]/g,'');
+const money=c=>'£'+(c/10).toFixed(1)+'m';let D,by={},sell=null,buy=[];
+const store={get(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}},set(v){try{localStorage.setItem(KEY,JSON.stringify(v.slice(0,20)));return true}catch(e){return false}}};
+function picker(input,filter,done){let list=[],at=0,menu=null;const close=()=>{menu?.remove();menu=null;input.setAttribute('aria-expanded','false')};
+ const draw=()=>{close();const q=norm(input.value.trim());if(!q||!D)return;list=D.players.filter(p=>filter(p)&&(p.s.includes(q))).sort((a,b)=>(norm(b.n).startsWith(q)-norm(a.n).startsWith(q))||b.o-a.o).slice(0,8);
+  menu=el('div','menu');menu.setAttribute('role','listbox');if(!list.length)menu.append(el('p','dim','No match. He may not have played enough this season, or be in another position.'));
+  list.forEach((p,i)=>{const d=el('div');d.setAttribute('role','option');d.setAttribute('aria-selected',i==at);d.append(el('span','',p.n+' · '+D.teams[p.t][0]),el('span','dim',POS[p.p]+' '+money(p.c)));d.onpointerdown=e=>{e.preventDefault();take(p)};menu.append(d)});input.parentNode.append(menu);input.setAttribute('aria-expanded','true')};
+ const take=p=>{input.value='';close();done(p)};input.oninput=()=>{at=0;draw()};input.onblur=close;
+ input.onkeydown=e=>{if(!menu)return;if(e.key=='ArrowDown'){at=Math.min(at+1,list.length-1);draw();e.preventDefault()}else if(e.key=='ArrowUp'){at=Math.max(at-1,0);draw();e.preventDefault()}else if(e.key=='Enter'&&list[at]){e.preventDefault();take(list[at])}else if(e.key=='Escape')close()}}
+function tag(p,drop){const t=el('span','tag',p.n+' · '+D.teams[p.t][0]+' · '+money(p.c)),b=el('button','','×');b.type='button';b.setAttribute('aria-label','Remove '+p.n);b.onclick=drop;t.append(b);return t}
+function tags(){$('outTag').replaceChildren(...(sell?[tag(sell,()=>{sell=null;buy=[];tags()})]:[]));$('inTags').replaceChildren(...buy.map(p=>tag(p,()=>{buy=buy.filter(x=>x!=p);tags()})));$('in').disabled=buy.length>=3}
+const fxs=p=>p.fx.map(f=>f[1]+(f[2]?' (H)':' (A)')).join(', ')||'none';
+function table(rows){const w=el('div','scroll'),t=el('table'),h=el('tr');['Player','Price','GW'+D.gw,'Next 5','Next three'].forEach(x=>h.append(el('th','',x)));t.append(h);
+ rows.forEach(p=>{const r=el('tr',p==sell?'me':''),n=el('td','',p.n+(p.k?' (pens)':''));n.append(el('small','',D.teams[p.t][1]+(p==sell?', selling':'')));r.append(n,el('td','',money(p.c)),el('td','',p.x.toFixed(1)),el('td','',p.v.toFixed(1)),el('td','',p.fx.slice(0,3).map(f=>f[1]+(f[2]?' H':' A')).join(', ')));t.append(r)});w.append(t);return w}
+function compare(){const R=$('result');R.replaceChildren();if(!sell){$('out').focus();R.append(el('p','warn','Pick a player to sell first.'));return}
+ const budget=sell.c+Math.round((parseFloat($('bank').value)||0)*10),chosen=buy.length>0;let rows=chosen?buy.slice():D.players.filter(p=>p.p==sell.p&&p!=sell&&p.c<=budget&&p.a>=75);rows.sort((a,b)=>b.v-a.v);if(!chosen)rows=rows.slice(0,5);
+ const h=el('h2','',chosen?'Your comparison':'Best options up to '+money(budget)),c=el('div','card');R.append(h,c);
+ if(!rows.length){c.append(el('p','','Nobody fits that budget and has played enough to project.'));return}
+ const ok=rows.filter(p=>p.c<=budget),b=ok[0];if(!b){c.append(el('p','verdict','You can\'t afford '+(rows.length>1?'any of these':rows[0].n)+'.'),table([...rows,sell]));return}
+ const g=+(b.v-sell.v).toFixed(1);let v,s;
+ if(g<=0){v='Stick with '+sell.n+'.';s=`He projects ${sell.v} over the next five gameweeks. ${b.n} projects ${b.v}.`}
+ else if(g<=CLOSE){v='Stick. It\'s too close to call.';s=`${b.n} projects ${b.v} over the next five gameweeks, against ${sell.v} for ${sell.n}.`}
+ else{v=`Swap ${sell.n} for ${b.n}.`;s=`${b.n} projects ${b.v} over the next five gameweeks, against ${sell.v} for ${sell.n}. Good use of a free transfer.`}
+ c.append(el('p','verdict',v),el('p','',s));[...rows,sell].filter(p=>p.w).forEach(p=>c.append(el('p','warn',p.n+': '+p.w)));
+ rows.filter(p=>p.c>budget).forEach(p=>c.append(el('p','warn',p.n+' is '+money(p.c-budget)+' over your budget.')));c.append(table([...rows,sell]));
+ const tr=el('div','track');if(g>CLOSE)tr.append(el('p','dim',sell.a<75?'He may not play, so a 4-point hit could be justified.':'A 4-point hit usually isn\'t worth it. Past swaps gained about 3 points on average.'));
+ tr.append(el('p','dim','Check that you\'ll have no more than three players from one club, and that your selling price matches the price shown.'));
+ const k=el('button','small','Save this swap and track it');k.type='button';k.onclick=()=>{const l=store.get();l.unshift({o:sell.id,on:sell.n,op:sell.pts,i:b.id,in:b.n,ip:b.pts,gw:D.gw,d:Date.now()});k.textContent=store.set(l)?'Saved':'This browser won\'t save it';k.disabled=true;saved()};tr.append(k);c.append(tr);h.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+function saved(){const S=$('saved');S.replaceChildren();const l=store.get();if(!l.length)return;S.append(el('h2','','Swaps you\'re tracking'));const c=el('div','card');S.append(c);
+ l.forEach((x,n)=>{const a=by[x.i],b=by[x.o],p=el('p');let t;if(!a||!b)t='one of them is no longer listed';else if(D.current<x.gw)t='waiting for GW'+x.gw;else{const g=(a.pts-x.ip)-(b.pts-x.op);t=g>0?`${g} point${g==1?'':'s'} better off so far`:g<0?`${-g} point${g==-1?'':'s'} worse off so far`:'level so far'}
+  p.append(el('b','',x.on+' to '+x.in),` from GW${x.gw}: ${t} `);const r=el('button','small','Remove');r.onclick=()=>{const m=store.get();m.splice(n,1);store.set(m);saved()};p.append(r);c.append(p)})}
+picker($('out'),()=>true,p=>{sell=p;buy=buy.filter(b=>b.p==p.p&&b!=p);tags();$('in').focus()});
+picker($('in'),p=>sell?p.p==sell.p&&p!=sell&&!buy.includes(p):false,p=>{buy.push(p);tags()});
+$('in').onfocus=()=>{if(!sell)$('out').focus()};$('form').onsubmit=e=>{e.preventDefault();compare()};
+fetch((location.pathname.startsWith('/site')?'/site/':'')+'data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{D=d;d.players.forEach(p=>{p.s=norm(p.f+' '+p.n);p.o=+p.o;by[p.id]=p});
+ const f=x=>new Date(x).toLocaleString([],{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});$('when').textContent=`Gameweek ${d.gw}, deadline ${f(d.deadline)}. Data from ${f(d.updated)}.`+(Date.now()-new Date(d.updated)>2*864e5?' This is out of date, so don\'t rely on it.':'');saved()})
+ .catch(()=>{$('when').textContent='Player data couldn\'t be loaded. Try again later.';$('go').disabled=true});
+</script></body></html>
