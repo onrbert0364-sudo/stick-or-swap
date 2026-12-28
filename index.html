@@ -5,9 +5,18 @@
 :root{--ink:#16241a;--dim:#526056;--line:#d3dcd2;--paper:#fff;--field:#f1f5ee;--pitch:#28703a;--pitch2:#2d7a40;--deep:#164a25;--chalk:#f7faf3;--off:#ff5a4d;--on:#5cf08a;--amber:#ffc94d;--case:#1d2023;--warn:#7a4300;--warn2:#ffeccc}
 *{box-sizing:border-box}html{background:var(--pitch)}
 body{margin:0;color:var(--ink);font:17px/1.5 "Avenir Next","Segoe UI Variable Text","Segoe UI",Roboto,system-ui,sans-serif;background:repeating-linear-gradient(var(--pitch) 0 130px,var(--pitch2) 130px 260px)}
-.wrap{max-width:720px;margin:auto;padding:0 16px 48px;position:relative}
-.circle{position:absolute;left:50%;top:-470px;width:560px;height:560px;margin-left:-280px;border:3px solid #ffffff59;border-radius:50%;pointer-events:none}
-.clip{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.wrap{max-width:720px;margin:auto;padding:0 16px;position:relative}
+/* Pitch markings: touchlines, corner arcs, halfway line and centre circle, penalty and goal areas */
+:root{--mark:#ffffff6b;--edge:6px}body{position:relative;container-type:inline-size}.wrap{z-index:0}
+body:before,body:after{content:"";position:absolute;inset:var(--edge);pointer-events:none}body:before{border:2px solid var(--mark)}
+body:after{--arc:#0000 20px,var(--mark) 21px 22px,#0000 23px;background:radial-gradient(circle at 0 0,var(--arc)),radial-gradient(circle at 100% 0,var(--arc)),radial-gradient(circle at 0 100%,var(--arc)),radial-gradient(circle at 100% 100%,var(--arc))}
+.half{position:relative}.half:before,.half:after,.box:before,.box:after{content:"";position:absolute;left:50%;transform:translateX(-50%);z-index:-1;pointer-events:none}
+.half:before{top:50%;width:calc(100cqw - 2*var(--edge));height:2px;background:var(--mark)}
+.box:before,.box:after{display:none;border:2px solid var(--mark)}
+@media(min-width:900px){:root{--edge:18px}.half:after{top:50%;width:min(86cqw,960px);aspect-ratio:1;transform:translate(-50%,-50%);border:2px solid var(--mark);border-radius:50%;-webkit-mask-image:linear-gradient(90deg,#000 calc(50% - 356px),#0000 0 calc(50% + 356px),#000 0);mask-image:linear-gradient(90deg,#000 calc(50% - 356px),#0000 0 calc(50% + 356px),#000 0)}
+.box:before,.box:after{display:block}.box:before{width:min(90cqw,1080px)}.box:after{width:760px}
+header.box:before{top:var(--edge);bottom:-150px;border-top:0}header.box:after{top:var(--edge);bottom:-34px;border-top:0}
+footer.box:before{top:-190px;bottom:var(--edge);border-bottom:0}footer.box:after{top:-60px;bottom:var(--edge);border-bottom:0}}
 header{position:relative;text-align:center;color:var(--chalk);padding:26px 0 22px}header p{margin:14px 0 0;font-size:19px;font-weight:600}header #when{font-size:15px;font-weight:400;margin-top:4px}
 h1{margin:0}h2{font-size:24px;line-height:1.2;margin:36px 0 12px;color:var(--chalk);letter-spacing:-.01em}p{margin:0 0 12px}.dim{color:var(--dim);font-size:15px}
 .board{max-width:500px;margin:0 auto;background:var(--case);border-radius:22px 22px 14px 14px;padding:14px 14px 10px;position:relative;box-shadow:0 14px 0 -6px #0b2f16}
@@ -30,7 +39,7 @@ button.main{background:var(--deep);color:#fff;width:100%;margin-top:22px;padding
 .who{font-weight:700;line-height:1.25}.who small{display:block;font-weight:400;color:var(--dim);font-size:14px}.pts{text-align:right;font-weight:800;font-size:23px;line-height:1.1;font-variant-numeric:tabular-nums}.pts small{display:block;font-weight:400;font-size:13px;color:var(--dim)}
 .bar{grid-column:2/4;height:9px;background:var(--field);border-radius:5px;overflow:hidden;margin-top:7px}.bar i{display:block;height:100%;background:#2f9150;border-radius:5px}.row.me .bar i{background:#d8443a}
 .fx{grid-column:2/4;display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;font-size:13px;font-weight:600;align-items:center}.fx b{padding:2px 7px;border-radius:5px;background:#e3e7e1}.fx .d1,.fx .d2{background:#bfe5c5}.fx .d4{background:#ffd0b8}.fx .d5{background:#a92f27;color:#fff}.fx span{font-weight:400;color:var(--dim)}
-.track{border-top:1px solid var(--line);padding-top:14px}li{margin-bottom:9px}li:last-child{margin:0}footer{color:var(--chalk);font-size:15px;margin-top:32px}
+.track{border-top:1px solid var(--line);padding-top:14px}li{margin-bottom:9px}li:last-child{margin:0}footer{color:var(--chalk);font-size:15px;margin-top:32px;padding-bottom:40px;position:relative}
 .trk{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);margin:0}.trk:first-child{border:0}
 .team{border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:18px}.join{display:flex;gap:8px}.join input{min-width:0}.join button{flex:none}.team p{margin:8px 0 0}details{margin-top:10px;font-size:15px}summary{cursor:pointer;font-weight:600;color:var(--deep)}details ol{padding-left:20px;margin:10px 0}details li{margin-bottom:5px}code{font:inherit;background:var(--field);padding:1px 5px;border-radius:4px;display:inline-block;max-width:100%;overflow-wrap:anywhere}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px}.top button{flex:none}.top b{font-size:20px;line-height:1.2}.squad{background:repeating-linear-gradient(var(--pitch) 0 46px,var(--pitch2) 46px 92px);border-radius:10px;padding:8px 4px;margin:12px 0 0}.line{display:flex;justify-content:center}
@@ -38,9 +47,9 @@ button.main{background:var(--deep);color:#fff;width:100%;margin-top:22px;padding
 .idea{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line)}.idea small{display:block;color:var(--dim)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(prefers-reduced-motion:reduce){button.main:active{transform:none}}
-</style></head><body><div class="wrap"><div class="clip"><div class="circle"></div></div>
-<header><h1><span class="sr">Stick or Swap</span><div class="board" id="hero" aria-hidden="true"></div></h1><p>A free transfer checker for FPL managers</p><p id="when">Loading player data</p></header>
-<main><div class="card"><section class="team" id="team"></section><form id="form">
+</style></head><body><div class="wrap">
+<header class="box"><h1><span class="sr">Stick or Swap</span><div class="board" id="hero" aria-hidden="true"></div></h1><p>A free transfer checker for FPL managers</p><p id="when">Loading player data</p></header>
+<main><div class="card half"><section class="team" id="team"></section><form id="form">
 <label for="out">Player to sell</label><div class="pick"><input id="out" role="combobox" aria-expanded="false" autocomplete="off" placeholder="Start typing a name"></div><div class="tags" id="outTag"></div>
 <label for="in">Players to bring in <span class="dim">(up to 3, or leave empty for suggestions)</span></label><div class="pick"><input id="in" role="combobox" aria-expanded="false" autocomplete="off" placeholder="Start typing a name"></div><div class="tags" id="inTags"></div>
 <label for="bank">Money in the bank (£m)</label><input id="bank" type="number" inputmode="decimal" min="0" max="50" step="0.1" value="0.0">
@@ -53,7 +62,7 @@ button.main{background:var(--deep);color:#fff;width:100%;margin-top:22px;padding
 <li>Swaps chosen on recent form gained almost nothing, and 50% came out ahead.</li>
 <li>So this tilts the odds. It doesn't predict the future, and some spells went backwards.</li>
 <li>It uses minutes, expected goals and assists, defensive points, bonus and fixtures. It doesn't know about rotation hints or press conferences.</li></ul></div>
-</main><footer><p>Free, and made by a fan. Not affiliated with or endorsed by the Premier League or Fantasy Premier League. Your team ID and saved swaps stay in this browser. Loading a team asks FPL for it through a small Google script.</p></footer></div>
+</main><footer class="box"><p>Free, and made by a fan. Not affiliated with or endorsed by the Premier League or Fantasy Premier League. Your team ID and saved swaps stay in this browser. Loading a team asks FPL for it through a small Google script.</p></footer></div>
 <script>
 const $=i=>document.getElementById(i),POS={1:'Goalkeeper',2:'Defender',3:'Midfielder',4:'Forward'},CLOSE=3,KEY='sos-saved';
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
