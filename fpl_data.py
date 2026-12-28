@@ -214,8 +214,9 @@ def team_rates(s, g):
             "def": {t: ((ga[t] + K * mu) / (n[t] + K)) / mu for t in s.teams}}
 
 
-def project(s, pid, g, rates, upto=None):
-    """Projected FPL points in gameweek g. None = under 90 minutes this season."""
+def project(s, pid, g, rates, upto=None, full=False):
+    """Projected FPL points in gameweek g. None = under 90 minutes this season.
+    full=True assumes he plays the whole game."""
     upto = upto or s.target
     p = s.players[pid]; pos = p["element_type"]
     m = xg = xa = bonus = saves = 0.0; dc = apps = 0
@@ -235,7 +236,7 @@ def project(s, pid, g, rates, upto=None):
         rm += w * mins; r60 += w * (mins >= 60); rp += w * (mins > 0)
     if m < 90 or not rw:
         return None
-    em, p60, pp = rm / rw, r60 / rw, rp / rw
+    em, p60, pp = (90, 1, 1) if full else (rm / rw, r60 / rw, rp / rw)
     K = 360
     g90 = (xg + PRIOR[pos][0] * K / 90) / ((m + K) / 90)
     a90 = (xa + PRIOR[pos][1] * K / 90) / ((m + K) / 90)
@@ -257,6 +258,19 @@ def project(s, pid, g, rates, upto=None):
         x += pp * (dc / (apps + 2)) * 2 + mf * (bonus / ((m + 180) / 90))
         tot += x
     return tot
+
+
+def missed_recent(s, pid):
+    """A regular (five or more games of 60+ minutes) with little or no part in at least one of
+    the last four gameweeks, whose recent minutes average under 60. His projection may be too low."""
+    mins = [s.live[k][pid]["minutes"] if pid in s.live[k] else 0 for k in sorted(s.live)]
+    w = [0.6 ** i for i in range(len(mins))][::-1]
+    return bool(mins) and sum(m >= 60 for m in mins) >= 5 and min(mins[-4:]) < 30 \
+        and sum(a * b for a, b in zip(mins, w)) / sum(w) < 60
+
+
+def five_if_playing(s, pid):
+    return round(sum(project(s, pid, g, s.rates, full=True) or 0 for g in range(s.target, min(38, s.target + 4) + 1)), 1)
 
 
 def availability(p):

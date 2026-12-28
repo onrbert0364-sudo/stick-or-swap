@@ -16,7 +16,7 @@ button.main{background:var(--go);border-color:var(--go);color:var(--card);width:
 :focus-visible{outline:3px solid var(--go);outline-offset:2px}
 .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.tag{background:var(--go2);border-radius:7px;padding:4px 4px 4px 11px;display:flex;align-items:center;gap:6px}.tag button{border:0;background:none;padding:4px 8px}
 .verdict{font-size:23px;line-height:1.3;font-weight:700;margin:0 0 8px;text-wrap:balance}.warn{background:var(--warn2);color:var(--warn);border-radius:7px;padding:9px 12px;margin:10px 0;font-size:15px}
-.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}th{font-weight:500;color:var(--dim);font-size:14px}th,td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left;padding-left:0}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}th{font-weight:500;white-space:normal!important;color:var(--dim);font-size:14px}th,td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left;padding-left:0}
 tr.me td{color:var(--dim)}td small{display:block;color:var(--dim)}.track{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
 li{margin-bottom:8px}a{color:var(--go)}
 </style></head><body><div class="wrap">
@@ -49,8 +49,8 @@ function picker(input,filter,done){let list=[],at=0,menu=null;const close=()=>{m
 function tag(p,drop){const t=el('span','tag',p.n+' · '+D.teams[p.t][0]+' · '+money(p.c)),b=el('button','','×');b.type='button';b.setAttribute('aria-label','Remove '+p.n);b.onclick=drop;t.append(b);return t}
 function tags(){$('outTag').replaceChildren(...(sell?[tag(sell,()=>{sell=null;buy=[];tags()})]:[]));$('inTags').replaceChildren(...buy.map(p=>tag(p,()=>{buy=buy.filter(x=>x!=p);tags()})));$('in').disabled=buy.length>=3}
 const fxs=p=>p.fx.map(f=>f[1]+(f[2]?' (H)':' (A)')).join(', ')||'none';
-function table(rows){const w=el('div','scroll'),t=el('table'),h=el('tr');['Player','Price','GW'+D.gw,'Next 5','Next three'].forEach(x=>h.append(el('th','',x)));t.append(h);
- rows.forEach(p=>{const r=el('tr',p==sell?'me':''),n=el('td','',p.n+(p.k?' (pens)':''));n.append(el('small','',D.teams[p.t][1]+(p==sell?', selling':'')));r.append(n,el('td','',money(p.c)),el('td','',p.x.toFixed(1)),el('td','',p.v.toFixed(1)),el('td','',p.fx.slice(0,3).map(f=>f[1]+(f[2]?' H':' A')).join(', ')));t.append(r)});w.append(t);return w}
+function table(rows){const w=el('div','scroll'),t=el('table'),h=el('tr');['Player','Price','GW'+D.gw+' points','GW'+D.gw+'–'+Math.min(38,D.gw+4)+' points','Next three'].forEach(x=>h.append(el('th','',x)));t.append(h);
+ rows.forEach(p=>{const r=el('tr',p==sell?'me':''),n=el('td','',p.n+(p.k?' (pens)':''));n.append(el('small','',D.teams[p.t][1]+(p==sell?', selling':'')));r.append(n,el('td','',money(p.c)),el('td','',p.x.toFixed(1)),el('td','',p.v.toFixed(1)),el('td','',p.fx.slice(0,3).map(f=>f[1]+(f[2]?' H':' A')).join(', ')));t.append(r)});w.append(t);const o=el('div');o.append(el('p','dim','Points are projections: an average of what could happen.'),w);return o}
 function compare(){const R=$('result');R.replaceChildren();if(!sell){$('out').focus();R.append(el('p','warn','Pick a player to sell first.'));return}
  const budget=sell.c+Math.round((parseFloat($('bank').value)||0)*10),chosen=buy.length>0;let rows=chosen?buy.slice():D.players.filter(p=>p.p==sell.p&&p!=sell&&p.c<=budget&&p.a>=75);rows.sort((a,b)=>b.v-a.v);if(!chosen)rows=rows.slice(0,5);
  const h=el('h2','',chosen?'Your comparison':'Best options up to '+money(budget)),c=el('div','card');R.append(h,c);
@@ -61,6 +61,7 @@ function compare(){const R=$('result');R.replaceChildren();if(!sell){$('out').fo
  else if(g<=CLOSE){v='Stick. It\'s too close to call.';s=`${b.n} projects ${b.v} over the next five gameweeks, against ${sell.v} for ${sell.n}.`}
  else{v=`Swap ${sell.n} for ${b.n}.`;s=`${b.n} projects ${b.v} over the next five gameweeks, against ${sell.v} for ${sell.n}. Good use of a free transfer.`}
  c.append(el('p','verdict',v),el('p','',s));[...rows,sell].filter(p=>p.w).forEach(p=>c.append(el('p','warn',p.n+': '+p.w)));
+ [...rows,sell].filter(p=>p.r).forEach(p=>c.append(el('p','warn',`${p.n} has missed recent games, which lowers his projection. If he's back in the team and plays every minute, it would be about ${p.r.toFixed(1)} over five gameweeks.`)));
  rows.filter(p=>p.c>budget).forEach(p=>c.append(el('p','warn',p.n+' is '+money(p.c-budget)+' over your budget.')));c.append(table([...rows,sell]));
  const tr=el('div','track');if(g>CLOSE)tr.append(el('p','dim',sell.a<75?'He may not play, so a 4-point hit could be justified.':'A 4-point hit usually isn\'t worth it. Past swaps gained about 3 points on average.'));
  tr.append(el('p','dim','Check that you\'ll have no more than three players from one club, and that your selling price matches the price shown.'));
