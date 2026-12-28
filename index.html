@@ -2,25 +2,41 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Stick or Swap: transfer checker for FPL managers</title><meta name="description" content="A free transfer checker for FPL managers. Pick a player to sell and see whether to stick or swap."><link rel="icon" href="data:,">
 <style>
-:root{--ink:#14213a;--dim:#5a6579;--line:#d5dbe3;--bg:#f3f5f8;--card:#fff;--go:#0b6b4b;--go2:#e3f3ec;--warn:#8a4b00;--warn2:#fff1dc}
-@media(prefers-color-scheme:dark){:root{--ink:#eaf0f7;--dim:#a3b0c2;--line:#33405a;--bg:#101829;--card:#19233a;--go:#5fd3a4;--go2:#17392f;--warn:#ffc27a;--warn2:#3a2a14}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-.wrap{max-width:720px;margin:auto;padding:24px 16px 48px}h1{font-size:clamp(28px,7vw,40px);line-height:1.1;margin:0 0 6px;letter-spacing:-.02em;text-wrap:balance}h2{font-size:20px;margin:32px 0 10px}
-p{margin:0 0 12px}.dim{color:var(--dim);font-size:15px}.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
-label,.lab{display:block;font-weight:600;margin:16px 0 6px}label:first-child{margin-top:0}
-input{width:100%;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--dim);border-radius:7px;padding:11px 12px}
-.pick{position:relative}.menu{position:absolute;z-index:5;left:0;right:0;top:100%;background:var(--card);border:1px solid var(--dim);border-radius:7px;margin-top:3px;max-height:290px;overflow:auto;box-shadow:0 8px 24px #0003}
-.menu div{padding:9px 12px;cursor:pointer;display:flex;justify-content:space-between;gap:10px}.menu div[aria-selected=true],.menu div:hover{background:var(--go2)}
-button{font:inherit;font-weight:600;border-radius:7px;border:1px solid var(--dim);background:var(--card);color:var(--ink);padding:11px 16px;cursor:pointer}
-button.main{background:var(--go);border-color:var(--go);color:var(--card);width:100%;margin-top:20px}button.small{padding:5px 10px;font-size:14px}
-:focus-visible{outline:3px solid var(--go);outline-offset:2px}
-.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.tag{background:var(--go2);border-radius:7px;padding:4px 4px 4px 11px;display:flex;align-items:center;gap:6px}.tag button{border:0;background:none;padding:4px 8px}
-.verdict{font-size:23px;line-height:1.3;font-weight:700;margin:0 0 8px;text-wrap:balance}.warn{background:var(--warn2);color:var(--warn);border-radius:7px;padding:9px 12px;margin:10px 0;font-size:15px}
-.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}th{font-weight:500;white-space:normal!important;color:var(--dim);font-size:14px}th,td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left;padding-left:0}
-tr.me td{color:var(--dim)}td small{display:block;color:var(--dim)}.track{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
-li{margin-bottom:8px}a{color:var(--go)}
-</style></head><body><div class="wrap">
-<header><h1>Stick or Swap</h1><p>A free transfer checker for FPL managers</p><p class="dim" id="when">Loading player data</p></header>
+:root{--ink:#16241a;--dim:#526056;--line:#d3dcd2;--paper:#fff;--field:#f1f5ee;--pitch:#28703a;--pitch2:#2d7a40;--deep:#164a25;--chalk:#f7faf3;--off:#ff5a4d;--on:#5cf08a;--amber:#ffc94d;--case:#1d2023;--warn:#7a4300;--warn2:#ffeccc}
+*{box-sizing:border-box}html{background:var(--pitch)}
+body{margin:0;color:var(--ink);font:17px/1.5 "Avenir Next","Segoe UI Variable Text","Segoe UI",Roboto,system-ui,sans-serif;background:repeating-linear-gradient(var(--pitch) 0 130px,var(--pitch2) 130px 260px)}
+.wrap{max-width:720px;margin:auto;padding:0 16px 48px;position:relative}
+.circle{position:absolute;left:50%;top:-372px;width:560px;height:560px;margin-left:-280px;border:3px solid #ffffff59;border-radius:50%;pointer-events:none}
+.clip{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+header{position:relative;text-align:center;color:var(--chalk);padding:26px 0 22px}header p{margin:14px 0 0;font-size:19px;font-weight:600}header #when{font-size:15px;font-weight:400;margin-top:4px}
+h1{margin:0}h2{font-size:24px;line-height:1.2;margin:36px 0 12px;color:var(--chalk);letter-spacing:-.01em}p{margin:0 0 12px}.dim{color:var(--dim);font-size:15px}
+.board{max-width:500px;margin:0 auto;background:var(--case);border-radius:22px 22px 14px 14px;padding:14px 14px 10px;position:relative;box-shadow:0 14px 0 -6px #0b2f16}
+.board:before{content:"";position:absolute;left:50%;top:-13px;width:120px;height:26px;margin-left:-60px;border:7px solid var(--case);border-radius:14px;z-index:-1}
+header .board,.res .board{z-index:0}.board svg{display:block;width:100%;height:auto;background:#0c0e0f;border-radius:6px}
+.lit{animation:lit .12s steps(1) both}@keyframes lit{from{opacity:0}}
+.names{display:flex;justify-content:space-between;gap:16px;color:#fff;font-weight:600;padding:9px 6px 0;line-height:1.25}.names span:last-child{text-align:right}.names small{display:block;font-size:13px;font-weight:500}.names span:first-child small{color:#ff9a91}.names span:last-child small{color:var(--on)}
+.card{background:var(--paper);border-radius:12px;padding:20px}
+label{display:block;font-weight:700;margin:18px 0 6px}label:first-child{margin-top:0}label .dim{font-weight:400}
+input{width:100%;font:inherit;color:inherit;background:var(--field);border:2px solid #7d8f80;border-radius:8px;padding:11px 12px}input:disabled{opacity:.6}
+.pick{position:relative}.menu{position:absolute;z-index:5;left:0;right:0;top:100%;background:var(--paper);border:2px solid #7d8f80;border-radius:8px;margin-top:3px;max-height:300px;overflow:auto;box-shadow:0 10px 26px #0004}.menu p{padding:10px 12px;margin:0}
+.menu div{padding:8px 12px;cursor:pointer;display:flex;align-items:center;gap:10px}.menu div .dim{margin-left:auto;white-space:nowrap}.menu div[aria-selected=true],.menu div:hover{background:#dcebd8}
+.shirt{flex:none;width:30px;height:30px}
+button{font:inherit;font-weight:700;border-radius:8px;border:2px solid var(--deep);background:var(--paper);color:var(--deep);padding:10px 16px;cursor:pointer}
+button.main{background:var(--deep);color:#fff;width:100%;margin-top:22px;padding:14px;font-size:19px}button.main:hover{background:#0f381b}button.main:active{transform:translateY(2px)}button.small{padding:5px 12px;font-size:15px}button:disabled{opacity:.6;cursor:default}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
+.tags{display:flex;flex-wrap:wrap;gap:8px}.tags:not(:empty){margin-top:8px}.tag{background:#dcebd8;border-radius:8px;padding:4px 4px 4px 8px;display:flex;align-items:center;gap:8px;font-weight:600}.tag button{border:0;background:none;padding:4px 10px}
+.res{padding-top:44px;scroll-margin-top:0}.res .card{margin-top:22px}.verdict{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}
+.warn{background:var(--warn2);color:var(--warn);border-radius:8px;padding:10px 12px;margin:10px 0;font-size:15px}
+.row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}.row .shirt{width:44px;height:44px;grid-row:1/3}
+.who{font-weight:700;line-height:1.25}.who small{display:block;font-weight:400;color:var(--dim);font-size:14px}.pts{text-align:right;font-weight:800;font-size:23px;line-height:1.1;font-variant-numeric:tabular-nums}.pts small{display:block;font-weight:400;font-size:13px;color:var(--dim)}
+.bar{grid-column:2/4;height:9px;background:var(--field);border-radius:5px;overflow:hidden;margin-top:7px}.bar i{display:block;height:100%;background:#2f9150;border-radius:5px}.row.me .bar i{background:#d8443a}
+.fx{grid-column:2/4;display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;font-size:13px;font-weight:600;align-items:center}.fx b{padding:2px 7px;border-radius:5px;background:#e3e7e1}.fx .d1,.fx .d2{background:#bfe5c5}.fx .d4{background:#ffd0b8}.fx .d5{background:#a92f27;color:#fff}.fx span{font-weight:400;color:var(--dim)}
+.track{border-top:1px solid var(--line);padding-top:14px}li{margin-bottom:9px}li:last-child{margin:0}footer{color:var(--chalk);font-size:15px;margin-top:32px}
+.trk{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);margin:0}.trk:first-child{border:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(prefers-reduced-motion:reduce){.lit{animation:none}button.main:active{transform:none}}
+</style></head><body><div class="wrap"><div class="clip"><div class="circle"></div></div>
+<header><h1><span class="sr">Stick or Swap</span><div class="board" id="hero" aria-hidden="true"></div></h1><p>A free transfer checker for FPL managers</p><p id="when">Loading player data</p></header>
 <main><div class="card"><form id="form">
 <label for="out">Player to sell</label><div class="pick"><input id="out" role="combobox" aria-expanded="false" autocomplete="off" placeholder="Start typing a name"></div><div class="tags" id="outTag"></div>
 <label for="in">Players to bring in <span class="dim">(up to 3, or leave empty for suggestions)</span></label><div class="pick"><input id="in" role="combobox" aria-expanded="false" autocomplete="off" placeholder="Start typing a name"></div><div class="tags" id="inTags"></div>
@@ -29,31 +45,46 @@ li{margin-bottom:8px}a{color:var(--go)}
 <section id="result" aria-live="polite"></section>
 <section id="saved"></section>
 <h2>How good is it?</h2>
-<ul style="padding-left:20px"><li>Replayed over Gameweeks 6 to 17 of 2026/27, swaps chosen this way gained about 3 points over five gameweeks. 59% came out ahead of keeping the player.</li>
+<div class="card"><ul style="padding-left:20px;margin:0"><li>Replayed over Gameweeks 6 to 17 of 2026/27, swaps chosen this way gained about 3 points over five gameweeks. 59% came out ahead of keeping the player.</li>
 <li>Swaps chosen on recent form gained almost nothing, and 50% came out ahead.</li>
 <li>So this tilts the odds. It doesn't predict the future, and some spells went backwards.</li>
-<li>It uses minutes, expected goals and assists, defensive points, bonus and fixtures. It doesn't know about rotation hints or press conferences.</li></ul>
-</main><footer class="dim" style="margin-top:32px"><p>Free, and made by a fan. Not affiliated with or endorsed by the Premier League or Fantasy Premier League. Checks you save stay in this browser.</p></footer></div>
+<li>It uses minutes, expected goals and assists, defensive points, bonus and fixtures. It doesn't know about rotation hints or press conferences.</li></ul></div>
+</main><footer><p>Free, and made by a fan. Not affiliated with or endorsed by the Premier League or Fantasy Premier League. Checks you save stay in this browser.</p></footer></div>
 <script>
 const $=i=>document.getElementById(i),POS={1:'Goalkeeper',2:'Defender',3:'Midfielder',4:'Forward'},CLOSE=3,KEY='sos-saved';
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const norm=s=>s.replace(/ø/gi,'o').replace(/ß/g,'ss').replace(/ł/gi,'l').replace(/đ/gi,'d').replace(/ı/g,'i').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/['’]/g,'');
+// 5x7 dot-matrix letters for the substitution board: one string per letter, rows split by /
+const F={S:'01111/10000/10000/01110/00001/00001/11110',T:'11111/00100/00100/00100/00100/00100/00100',I:'111/010/010/010/010/010/111',C:'01110/10001/10000/10000/10000/10001/01110',K:'10001/10010/10100/11000/10100/10010/10001',W:'10001/10001/10001/10101/10101/11011/10001',A:'01110/10001/10001/11111/10001/10001/10001',P:'11110/10001/10001/11110/10000/10000/10000',O:'01110/10001/10001/10001/10001/10001/01110',R:'11110/10001/10001/11110/10100/10010/10001',M:'10001/11011/10101/10101/10001/10001/10001',Y:'10001/10001/01010/00100/00100/00100/00100',B:'11110/10001/10001/11110/10001/10001/11110',E:'11111/10000/10000/11110/10000/10000/11111','.':'0/0/0/0/0/0/1',' ':'00/00/00/00/00/00/00',0:'01110/10001/10011/10101/11001/10001/01110',1:'010/110/010/010/010/010/111',2:'01110/10001/00001/00110/01000/10000/11111',3:'11110/00001/00001/01110/00001/00001/11110',4:'00010/00110/01010/10010/11111/00010/00010',5:'11111/10000/11110/00001/00001/10001/01110',6:'00110/01000/10000/11110/10001/10001/01110',7:'11111/00001/00010/00100/01000/01000/01000',8:'01110/10001/10001/01110/10001/10001/01110',9:'01110/10001/10001/01111/00001/00010/01100'};
+const COLS=47,ROWS=20,wide=s=>[...s].reduce((n,c)=>n+F[c].split('/')[0].length+1,0)-1;
+function led(parts){const N='http://www.w3.org/2000/svg',s=document.createElementNS(N,'svg');s.setAttribute('viewBox',`0 0 ${COLS} ${ROWS}`);
+ const mk=(x,y,c,d)=>{const o=document.createElementNS(N,'circle');o.setAttribute('cx',x+.5);o.setAttribute('cy',y+.5);o.setAttribute('r',c?.42:.3);o.setAttribute('fill',c||'#24292b');if(c){o.setAttribute('class','lit');o.style.animationDelay=d+'ms'}s.append(o)};
+ for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)mk(x,y);
+ parts.forEach(([txt,color,y,align])=>{let x=align=='l'?2:align=='r'?COLS-2-wide(txt):Math.floor((COLS-wide(txt))/2);for(const ch of txt){const g=F[ch].split('/');g.forEach((row,j)=>[...row].forEach((v,i)=>v=='1'&&mk(x+i,y+j,color,(x+i)*11+(y>9?180:0))));x+=g[0].length+1}});return s}
+const RED='#ff5a4d',GREEN='#5cf08a',AMBER='#ffc94d';
+// Plain shirts in club colours: body, sleeves
+const KIT={ARS:['#d9232e','#fff'],AVL:['#7a1f3d','#9cc7e8'],BOU:['#c8102e','#161616'],BRE:['#e03a3e','#fff'],BHA:['#1b5fc1','#fff'],CHE:['#1d3f9e','#1d3f9e'],COV:['#8cc4ea','#8cc4ea'],CRY:['#1f4fa3','#c8283c'],EVE:['#1d459b','#1d459b'],FUL:['#fff','#161616'],HUL:['#f29a1f','#161616'],IPS:['#2a55b0','#fff'],LEE:['#fff','#fff'],LIV:['#c4142b','#c4142b'],MCI:['#7fb9e6','#7fb9e6'],MUN:['#d3202f','#d3202f'],NEW:['#222','#fff'],NFO:['#cf1f2f','#cf1f2f'],TOT:['#fff','#1b2752'],SUN:['#dc2430','#fff']};
+function shirt(t){const [b,s]=KIT[D.teams[t][0]]||['#8a968c','#8a968c'],N='http://www.w3.org/2000/svg',v=document.createElementNS(N,'svg');v.setAttribute('viewBox','0 0 40 40');v.setAttribute('class','shirt');v.setAttribute('aria-hidden','true');
+ [['M13 5 3 11 7 20 12 17V9ZM27 5 37 11 33 20 28 17V9Z',s],['M13 5C16 9 24 9 27 5L29 9V35H11V9Z',b]].forEach(([d,f])=>{const p=document.createElementNS(N,'path');p.setAttribute('d',d);p.setAttribute('fill',f);p.setAttribute('stroke','#16241a');p.setAttribute('stroke-width','1.4');p.setAttribute('stroke-linejoin','round');v.append(p)});return v}
 const money=c=>'£'+(c/10).toFixed(1)+'m';let D,by={},sell=null,buy=[];
 const store={get(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}},set(v){try{localStorage.setItem(KEY,JSON.stringify(v.slice(0,20)));return true}catch(e){return false}}};
 function picker(input,filter,done){let list=[],at=0,menu=null;const close=()=>{menu?.remove();menu=null;input.setAttribute('aria-expanded','false')};
  const draw=()=>{close();const q=norm(input.value.trim());if(!q||!D)return;list=D.players.filter(p=>filter(p)&&(p.s.includes(q))).sort((a,b)=>(norm(b.n).startsWith(q)-norm(a.n).startsWith(q))||b.o-a.o).slice(0,8);
   menu=el('div','menu');menu.setAttribute('role','listbox');if(!list.length)menu.append(el('p','dim','No match. He may not have played enough this season, or be in another position.'));
-  list.forEach((p,i)=>{const d=el('div');d.setAttribute('role','option');d.setAttribute('aria-selected',i==at);d.append(el('span','',p.n+' · '+D.teams[p.t][0]),el('span','dim',POS[p.p]+' '+money(p.c)));d.onpointerdown=e=>{e.preventDefault();take(p)};menu.append(d)});input.parentNode.append(menu);input.setAttribute('aria-expanded','true')};
+  list.forEach((p,i)=>{const d=el('div');d.setAttribute('role','option');d.setAttribute('aria-selected',i==at);d.append(shirt(p.t),el('span','',p.n),el('span','dim',D.teams[p.t][0]+' '+POS[p.p].toLowerCase()+' '+money(p.c)));d.onpointerdown=e=>{e.preventDefault();take(p)};menu.append(d)});input.parentNode.append(menu);input.setAttribute('aria-expanded','true')};
  const take=p=>{input.value='';close();done(p)};input.oninput=()=>{at=0;draw()};input.onblur=close;
  input.onkeydown=e=>{if(!menu)return;if(e.key=='ArrowDown'){at=Math.min(at+1,list.length-1);draw();e.preventDefault()}else if(e.key=='ArrowUp'){at=Math.max(at-1,0);draw();e.preventDefault()}else if(e.key=='Enter'&&list[at]){e.preventDefault();take(list[at])}else if(e.key=='Escape')close()}}
-function tag(p,drop){const t=el('span','tag',p.n+' · '+D.teams[p.t][0]+' · '+money(p.c)),b=el('button','','×');b.type='button';b.setAttribute('aria-label','Remove '+p.n);b.onclick=drop;t.append(b);return t}
+function tag(p,drop){const t=el('span','tag'),b=el('button','','×');b.type='button';b.setAttribute('aria-label','Remove '+p.n);b.onclick=drop;t.append(shirt(p.t),p.n+', '+D.teams[p.t][0]+' '+money(p.c),b);return t}
 function tags(){$('outTag').replaceChildren(...(sell?[tag(sell,()=>{sell=null;buy=[];tags()})]:[]));$('inTags').replaceChildren(...buy.map(p=>tag(p,()=>{buy=buy.filter(x=>x!=p);tags()})));$('in').disabled=buy.length>=3}
-const fxs=p=>p.fx.map(f=>f[1]+(f[2]?' (H)':' (A)')).join(', ')||'none';
-function table(rows){const w=el('div','scroll'),t=el('table'),h=el('tr');['Player','Price','GW'+D.gw+' points','GW'+D.gw+'–'+Math.min(38,D.gw+4)+' points','Next three'].forEach(x=>h.append(el('th','',x)));t.append(h);
- rows.forEach(p=>{const r=el('tr',p==sell?'me':''),n=el('td','',p.n+(p.k?' (pens)':''));n.append(el('small','',D.teams[p.t][1]+(p==sell?', selling':'')));r.append(n,el('td','',money(p.c)),el('td','',p.x.toFixed(1)),el('td','',p.v.toFixed(1)),el('td','',p.fx.slice(0,3).map(f=>f[1]+(f[2]?' H':' A')).join(', ')));t.append(r)});w.append(t);const o=el('div');o.append(el('p','dim','Points are projections: an average of what could happen.'),w);return o}
+function table(rows){const o=el('div'),max=Math.max(...rows.map(p=>p.v),1);o.append(el('p','dim','Points are projections for GW'+D.gw+' to GW'+Math.min(38,D.gw+4)+': an average of what could happen. Greener fixtures are easier.'));
+ rows.forEach(p=>{const r=el('div','row'+(p==sell?' me':'')),w=el('div','who',p.n),q=el('div','pts',p.v.toFixed(1)),b=el('div','bar'),i=el('i'),f=el('div','fx');
+  w.append(el('small','',(p==sell?'Selling, ':'')+D.teams[p.t][1]+', '+money(p.c)+(p.k?', on penalties':'')));q.append(el('small','',p.x.toFixed(1)+' in GW'+D.gw));i.style.width=Math.max(3,100*p.v/max)+'%';b.append(i);
+  p.fx.slice(0,5).forEach(x=>{const c=el('b','d'+x[3],x[1]+(x[2]?' (H)':' (A)'));c.title='GW'+x[0]+', difficulty '+x[3]+' of 5';f.append(c)});r.append(shirt(p.t),w,q,b,f);o.append(r)});return o}
+function board(word,b){const d=el('div','board');d.setAttribute('aria-hidden','true');d.append(led([[word,word=='SWAP'?GREEN:word=='STICK'?RED:AMBER,2],[sell.v.toFixed(1),RED,11,'l'],[b.v.toFixed(1),GREEN,11,'r']]));
+ const n=el('div','names'),x=el('span','',sell.n),y=el('span','',b.n);const L={SWAP:['Off','On'],STICK:['Keep','Leave'],MAYBE:['Selling','Buying']}[word];x.prepend(el('small','',L[0]));y.prepend(el('small','',L[1]));n.append(x,y);d.append(n);return d}
 function compare(){const R=$('result');R.replaceChildren();if(!sell){$('out').focus();R.append(el('p','warn','Pick a player to sell first.'));return}
  const budget=sell.c+Math.round((parseFloat($('bank').value)||0)*10),chosen=buy.length>0;let rows=chosen?buy.slice():D.players.filter(p=>p.p==sell.p&&p!=sell&&p.c<=budget&&p.a>=75);rows.sort((a,b)=>b.v-a.v);if(!chosen)rows=rows.slice(0,5);
- const h=el('h2','',chosen?'Your comparison':'Best options up to '+money(budget)),c=el('div','card');R.append(h,c);
+ const c=el('div','card'),box=el('div','res');box.append(c);R.append(box);
  if(!rows.length){c.append(el('p','','Nobody fits that budget and has played enough to project.'));return}
  const ok=rows.filter(p=>p.c<=budget),b=ok[0];if(!b){c.append(el('p','verdict','You can\'t afford '+(rows.length>1?'any of these':rows[0].n)+'.'),table([...rows,sell]));return}
  const g=+(b.v-sell.v).toFixed(1);let v,s;
@@ -63,15 +94,16 @@ function compare(){const R=$('result');R.replaceChildren();if(!sell){$('out').fo
  const back=ok.filter(p=>p.r&&p.r-sell.v>CLOSE).sort((a,b)=>b.r-a.r)[0];
  if(g>CLOSE&&sell.r&&b.v-sell.r<=CLOSE){v=`It depends whether ${sell.n} is back.`;s=`On recent minutes, ${b.n} projects ${b.v} over the next five gameweeks, against ${sell.v} for ${sell.n}. If ${sell.n} starts the next game, there's little in it.`}
  else if(chosen&&g<=CLOSE&&back){v=`It depends whether ${back.n} starts.`;s=`On recent minutes, stick: ${sell.n} projects ${sell.v} over the next five gameweeks, against ${back.v} for ${back.n}. If ${back.n} starts the next game, the swap looks better.`}
- c.append(el('p','verdict',v),el('p','',s));[...rows,sell].filter(p=>p.w).forEach(p=>c.append(el('p','warn',p.n+': '+p.w)));
+ box.prepend(board(v.startsWith('Swap')?'SWAP':v.startsWith('Stick')?'STICK':'MAYBE',b));c.append(el('p','verdict',v),el('p','',s));if(!chosen)c.append(el('p','dim','These are the best five you can afford, up to '+money(budget)+'.'));[...rows,sell].filter(p=>p.w).forEach(p=>c.append(el('p','warn',p.n+': '+p.w)));
  [...rows,sell].filter(p=>p.r).forEach(p=>c.append(el('p','warn',`${p.n} has missed recent games, which lowers his projection. If he starts the next one, expect nearer ${p.r.toFixed(1)} over five gameweeks, going by similar players this season.`)));
  rows.filter(p=>p.c>budget).forEach(p=>c.append(el('p','warn',p.n+' is '+money(p.c-budget)+' over your budget.')));c.append(table([...rows,sell]));
  const tr=el('div','track');if(g>CLOSE)tr.append(el('p','dim',sell.a<75?'He may not play, so a 4-point hit could be justified.':'A 4-point hit usually isn\'t worth it. Past swaps gained about 3 points on average.'));
  tr.append(el('p','dim','Check that you\'ll have no more than three players from one club, and that your selling price matches the price shown.'));
- const k=el('button','small','Save this swap and track it');k.type='button';k.onclick=()=>{const l=store.get();l.unshift({o:sell.id,on:sell.n,op:sell.pts,i:b.id,in:b.n,ip:b.pts,gw:D.gw,d:Date.now()});k.textContent=store.set(l)?'Saved':'This browser won\'t save it';k.disabled=true;saved()};tr.append(k);c.append(tr);h.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+ const k=el('button','small','Save this swap and track it');k.type='button';k.onclick=()=>{const l=store.get();l.unshift({o:sell.id,on:sell.n,op:sell.pts,i:b.id,in:b.n,ip:b.pts,gw:D.gw,d:Date.now()});k.textContent=store.set(l)?'Saved':'This browser won\'t save it';k.disabled=true;saved()};tr.append(k);c.append(tr);box.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 function saved(){const S=$('saved');S.replaceChildren();const l=store.get();if(!l.length)return;S.append(el('h2','','Swaps you\'re tracking'));const c=el('div','card');S.append(c);
- l.forEach((x,n)=>{const a=by[x.i],b=by[x.o],p=el('p');let t;if(!a||!b)t='one of them is no longer listed';else if(D.current<x.gw)t='waiting for GW'+x.gw;else{const g=(a.pts-x.ip)-(b.pts-x.op);t=g>0?`${g} point${g==1?'':'s'} better off so far`:g<0?`${-g} point${g==-1?'':'s'} worse off so far`:'level so far'}
-  p.append(el('b','',x.on+' to '+x.in),` from GW${x.gw}: ${t} `);const r=el('button','small','Remove');r.onclick=()=>{const m=store.get();m.splice(n,1);store.set(m);saved()};p.append(r);c.append(p)})}
+ l.forEach((x,n)=>{const a=by[x.i],b=by[x.o],p=el('p','trk'),q=el('span');let t;if(!a||!b)t='one of them is no longer listed';else if(D.current<x.gw)t='waiting for GW'+x.gw;else{const g=(a.pts-x.ip)-(b.pts-x.op);t=g>0?`${g} point${g==1?'':'s'} better off so far`:g<0?`${-g} point${g==-1?'':'s'} worse off so far`:'level so far'}
+  q.append(el('b','',x.on+' to '+x.in),el('br'),t[0].toUpperCase()+t.slice(1)+(D.current<x.gw?'':', since GW'+x.gw));p.append(q);const r=el('button','small','Remove');r.onclick=()=>{const m=store.get();m.splice(n,1);store.set(m);saved()};p.append(r);c.append(p)})}
+$('hero').append(led([['STICK',RED,2],['OR',AMBER,11,'l'],['SWAP',GREEN,11,'r']]));
 picker($('out'),()=>true,p=>{sell=p;buy=buy.filter(b=>b.p==p.p&&b!=p);tags();$('in').focus()});
 picker($('in'),p=>sell?p.p==sell.p&&p!=sell&&!buy.includes(p):false,p=>{buy.push(p);tags()});
 $('in').onfocus=()=>{if(!sell)$('out').focus()};$('form').onsubmit=e=>{e.preventDefault();compare()};
