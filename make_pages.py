@@ -3,13 +3,15 @@ import html
 import json
 import os
 
+import swedish
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 SITE = "https://onrbert0364-sudo.github.io/stick-or-swap/"
 GAMES = {
     "fpl": {
         "file": "index.html", "url": "", "image": "preview.png", "who": "FPL managers",
         "desc": "Should you make that transfer? Load your FPL team or pick a player, and see whether to stick or swap.",
-        "js": {"name": "FPL", "data": "data.json", "wk": "gameweek", "W": "GW", "he": "he", "him": "him", "his": "his", "sign": "£"},
+        "js": {"name": "FPL", "data": "data.json", "wk": "gameweek", "W": "GW", "he": "he", "him": "him", "his": "his", "sign": "£", "unit": "m"},
         "proof": [
             "Replayed over Gameweeks 6 to 17 of 2026/27, one-for-one swaps gained about 3 points over five gameweeks. 59% came out ahead of keeping the player.",
             "The whole-team check was replayed on 86 real teams, starting from Gameweeks 6 to 13. Its top pick added about 4 points over five gameweeks, and 66% of teams came out ahead. 31% came out behind.",
@@ -22,7 +24,7 @@ GAMES = {
     "wsl": {
         "file": "wsl.html", "url": "wsl", "image": "preview-wsl.png", "who": "WSL Fantasy managers",
         "desc": "Should you make that transfer? Pick a WSL Fantasy player to sell, and see whether to stick or swap.",
-        "js": {"name": "WSL Fantasy", "data": "data-wsl.json", "wk": "matchweek", "W": "MW", "he": "she", "him": "her", "his": "her", "sign": "£"},
+        "js": {"name": "WSL Fantasy", "data": "data-wsl.json", "wk": "matchweek", "W": "MW", "he": "she", "him": "her", "his": "her", "sign": "£", "unit": "m"},
         "proof": [
             "Replayed on Matchweeks 5 to 13 of 2026/27, swaps chosen this way gained about 5 points over five matchweeks. 64% came out ahead and 33% behind.",
             "That leans on one player: O. Hurtré was a quarter of the picks. Without her the gain was under 2 points, and 53% came out ahead.",
@@ -34,14 +36,9 @@ GAMES = {
     },
     "allsvenskan": {
         "file": "allsvenskan.html", "url": "allsvenskan", "image": "preview-allsvenskan.png", "who": "Allsvenskan Fantasy managers",
-        "desc": "Should you make that transfer? Pick an Allsvenskan Fantasy player to sell, and see whether to stick or swap.",
-        "js": {"name": "Allsvenskan Fantasy", "data": "data-allsvenskan.json", "wk": "round", "W": "R", "he": "he", "him": "him", "his": "his", "sign": ""},
-        "proof": [
-            "Replayed over rounds 6 to 30 of 2026, swaps chosen this way gained about 3 points over five rounds. 56% came out ahead and 41% behind.",
-            "Swaps chosen on recent form gained almost nothing, and 47% came out ahead.",
-            "It uses minutes, goals, assists, key passes, bonus and fixtures. The game doesn't publish expected goals, so projections are less certain.",
-        ],
-        "foot": "Free, and made by a fan. Not affiliated with or endorsed by Allsvenskan or Allsvenskan Fantasy. Saved swaps stay in this browser.",
+        "sv": True, "desc": swedish.HEAD["desc"],
+        "js": {"name": "Allsvenskan Fantasy", "data": "data-allsvenskan.json", "wk": "omgång", "W": "Omgång ", "he": "han", "him": "honom", "his": "hans", "sign": "", "unit": "Mkr", "comma": True},
+        "proof": swedish.PROOF, "foot": swedish.FOOT,
     },
 }
 
@@ -49,10 +46,13 @@ GAMES = {
 def head(g):
     e = lambda s: html.escape(s, quote=True)
     title, url, game = f"Stick or Swap: transfer checker for {g['who']}", SITE + g["url"], g["js"]["name"]
-    og = {"type": "website", "site_name": "Stick or Swap", "title": f"Stick or Swap: free {game} transfer checker", "description": g["desc"], "url": url,
+    og_title, meta, alt = f"Stick or Swap: free {game} transfer checker", f"A free transfer checker for {g['who']}. Pick a player to sell and see whether to stick or swap.", "Substitution board reading Stick or Swap, on a football pitch"
+    if g.get("sv"):
+        title, og_title, meta, alt = (swedish.HEAD[k] for k in ("title", "og", "meta", "alt"))
+    og = {"type": "website", "site_name": "Stick or Swap", "title": og_title, "description": g["desc"], "url": url,
           "image": SITE + g["image"], "image:type": "image/png", "image:width": "1200", "image:height": "630",
-          "image:alt": "Substitution board reading Stick or Swap, on a football pitch"}
-    return (f'<title>{e(title)}</title><meta name="description" content="A free transfer checker for {e(g["who"])}. Pick a player to sell and see whether to stick or swap.">\n'
+          "image:alt": alt, **({"locale": "sv_SE"} if g.get("sv") else {})}
+    return (f'<title>{e(title)}</title><meta name="description" content="{e(meta)}">\n'
             + "".join(f'<meta property="og:{k}" content="{e(v)}">' for k, v in og.items())
             + f'\n<meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="{e(url)}">\n<link rel="icon" href="data:,">')
 
@@ -68,6 +68,9 @@ if __name__ == "__main__":
             assert "{{" + k + "}}" in out, k
             out = out.replace("{{" + k + "}}", v)
         assert "{{" not in out
+        for en, sv in swedish.TEXT if g.get("sv") else ():
+            assert en in out, "Changed in page.template, so update swedish.py: " + en
+            out = out.replace(en, sv)
         with open(os.path.join(HERE, g["file"]), "w", encoding="utf-8") as f:
             f.write(out)
         print(g["file"], len(out))

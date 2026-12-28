@@ -6,7 +6,7 @@ Three stand-alone tools share this repository:
 
 - `index.html`: FPL
 - `wsl.html`: WSL Fantasy
-- `allsvenskan.html`: Allsvenskan Fantasy
+- `allsvenskan.html`: Allsvenskan Fantasy, in Swedish (wording in `swedish.py`)
 
 Don't edit those three directly. Change `page.template` or the settings in `make_pages.py`, then run `python make_pages.py`.
 
