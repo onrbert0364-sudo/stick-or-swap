@@ -143,7 +143,7 @@ def payload(game, players, fixtures, teams, target, current, deadline, weeks):
         if p.get("gone"):
             continue
         if f is None:
-            rest[p["id"]] = [p["n"], p["team"], p["pos"], p["c"], p["pts"]]
+            rest[p["id"]] = [p["n"], p["team"], p["pos"], p["c"], p["pts"], 0]
             continue
         x = [f(w) for w in weeks]
         first = x[0] * p["avail"] / 100

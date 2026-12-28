@@ -118,9 +118,14 @@ function whole(){const base=eleven(team.men),bank=Math.round((parseFloat($('bank
 const glide=b=>b.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});let via=false;
 function show(box){const b=el('button','small back',via?'‹ Back to best swaps':team?'‹ Back to my team':'‹ Back to my players');b.type='button';b.onclick=()=>{if(team){sell=null;buy=[];tags()}if(via){via=false;whole();return}$('result').replaceChildren();glide(document.querySelector('main'));$('go').focus({preventScroll:true})};box.prepend(b);glide(box)}
 const store={get(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}},set(v){try{localStorage.setItem(KEY,JSON.stringify(v.slice(0,20)));return true}catch(e){return false}}};
+// Says why a searched player can't be picked
+function whyNot(q){const hit=(a,n)=>a.filter(x=>norm(n(x)).includes(q)).sort((a,b)=>norm(n(b)).startsWith(q)-norm(n(a)).startsWith(q))[0],p=hit(D.players,x=>x.f+' '+x.n),z=hit(Object.values(D.rest||{}),x=>x[0]);
+ if(p&&p!=sell&&!buy.includes(p))return owned(p)?`${p.n} is already in your team.`:sell&&p.p!=sell.p?`${p.n} is a ${POS[p.p].toLowerCase()}. You're selling a ${POS[sell.p].toLowerCase()}, so pick another ${POS[sell.p].toLowerCase()}.`:`${p.n} can't be picked here.`;
+ if(p)return `You've already picked ${p.n}.`;
+ return z?`${z[0]} (${D.teams[z[1]][0]}) `+(z[5]?`is no longer available in ${G.name}.`:`has played under 90 minutes this season, which is too little to judge ${G.him} on.`):'No player found with that name. Check the spelling.'}
 function picker(input,filter,done){let list=[],at=0,menu=null;const close=()=>{menu?.remove();menu=null;input.setAttribute('aria-expanded','false')};
  const draw=()=>{close();const q=norm(input.value.trim());if(!q||!D)return;list=D.players.filter(p=>filter(p)&&(p.s.includes(q))).sort((a,b)=>(norm(b.n).startsWith(q)-norm(a.n).startsWith(q))||b.o-a.o).slice(0,8);
-  menu=el('div','menu');menu.setAttribute('role','listbox');if(!list.length)menu.append(el('p','dim',`No match. ${Cap(G.he)} may not have played enough this season, or be in another position.`));
+  menu=el('div','menu');menu.setAttribute('role','listbox');if(!list.length)menu.append(el('p','dim',whyNot(q)));
   list.forEach((p,i)=>{const d=el('div');d.setAttribute('role','option');d.setAttribute('aria-selected',i==at);d.append(shirt(p.t),el('span','',p.n),el('span','dim',D.teams[p.t][0]+' '+POS[p.p].toLowerCase()+' '+money(p.c)));d.onpointerdown=e=>{e.preventDefault();take(p)};menu.append(d)});input.parentNode.append(menu);input.setAttribute('aria-expanded','true')};
  const take=p=>{input.value='';close();done(p)};input.oninput=()=>{at=0;draw()};input.onblur=close;
  input.onkeydown=e=>{if(!menu)return;if(e.key=='ArrowDown'){at=Math.min(at+1,list.length-1);draw();e.preventDefault()}else if(e.key=='ArrowUp'){at=Math.max(at-1,0);draw();e.preventDefault()}else if(e.key=='Enter'&&list[at]){e.preventDefault();take(list[at])}else if(e.key=='Escape')close()}}

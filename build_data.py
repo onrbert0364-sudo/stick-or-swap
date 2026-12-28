@@ -44,7 +44,7 @@ def payload(s):
                     **({"r": F.five_if_back(s, i)} if F.missed_recent(s, i) else {}),
                     "fx": [[f["gw"], f["opp"], int(f["home"]), f["fdr"]] for f in fx]})
     listed = {p["id"] for p in out}
-    rest = {i: [p["web_name"], p["team"], p["element_type"], p["now_cost"], p["total_points"]]
+    rest = {i: [p["web_name"], p["team"], p["element_type"], p["now_cost"], p["total_points"], int(p["status"] == "u")]
             for i, p in s.players.items() if i not in listed}
     return {"rest": rest, "gw": s.target, "current": s.current, "deadline": s.deadline, "stale": s.stale,
             "updated": datetime.fromtimestamp(s.fetched, timezone.utc).isoformat(timespec="minutes"),
