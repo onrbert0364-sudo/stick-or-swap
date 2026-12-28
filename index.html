@@ -6,14 +6,14 @@
 *{box-sizing:border-box}html{background:var(--pitch)}
 body{margin:0;color:var(--ink);font:17px/1.5 "Avenir Next","Segoe UI Variable Text","Segoe UI",Roboto,system-ui,sans-serif;background:repeating-linear-gradient(var(--pitch) 0 130px,var(--pitch2) 130px 260px)}
 .wrap{max-width:720px;margin:auto;padding:0 16px;position:relative}
-/* Pitch markings: touchlines, corner arcs, halfway line and centre circle, penalty and goal areas */
+/* Pitch markings: touchlines, corner arcs, halfway line, penalty and goal areas */
 :root{--mark:#ffffff6b;--edge:6px}body{position:relative;container-type:inline-size}.wrap{z-index:0}
 body:before,body:after{content:"";position:absolute;inset:var(--edge);pointer-events:none}body:before{border:2px solid var(--mark)}
 body:after{--arc:#0000 20px,var(--mark) 21px 22px,#0000 23px;background:radial-gradient(circle at 0 0,var(--arc)),radial-gradient(circle at 100% 0,var(--arc)),radial-gradient(circle at 0 100%,var(--arc)),radial-gradient(circle at 100% 100%,var(--arc))}
-.half{position:relative}.half:before,.half:after,.box:before,.box:after{content:"";position:absolute;left:50%;transform:translateX(-50%);z-index:-1;pointer-events:none}
+.half{position:relative}.half:before,.box:before,.box:after{content:"";position:absolute;left:50%;transform:translateX(-50%);z-index:-1;pointer-events:none}
 .half:before{top:50%;width:calc(100cqw - 2*var(--edge));height:2px;background:var(--mark)}
 .box:before,.box:after{display:none;border:2px solid var(--mark)}
-@media(min-width:900px){:root{--edge:18px}.half:after{top:50%;width:min(86cqw,960px);aspect-ratio:1;transform:translate(-50%,-50%);border:2px solid var(--mark);border-radius:50%;-webkit-mask-image:linear-gradient(90deg,#000 calc(50% - 356px),#0000 0 calc(50% + 356px),#000 0);mask-image:linear-gradient(90deg,#000 calc(50% - 356px),#0000 0 calc(50% + 356px),#000 0)}
+@media(min-width:900px){:root{--edge:18px}
 .box:before,.box:after{display:block}.box:before{width:min(90cqw,1080px)}.box:after{width:760px}
 header.box:before{top:var(--edge);bottom:-150px;border-top:0}header.box:after{top:var(--edge);bottom:-34px;border-top:0}
 footer.box:before{top:-190px;bottom:var(--edge);border-bottom:0}footer.box:after{top:-60px;bottom:var(--edge);border-bottom:0}}
