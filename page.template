@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+{{head}}
+<style>
+:root{--ink:#16241a;--dim:#526056;--line:#d3dcd2;--paper:#fff;--field:#f1f5ee;--pitch:#28703a;--pitch2:#2d7a40;--deep:#164a25;--chalk:#f7faf3;--off:#ff5a4d;--on:#5cf08a;--amber:#ffc94d;--case:#1d2023;--warn:#7a4300;--warn2:#ffeccc}
+*{box-sizing:border-box}html{background:var(--pitch)}
+body{margin:0;color:var(--ink);font:17px/1.5 "Avenir Next","Segoe UI Variable Text","Segoe UI",Roboto,system-ui,sans-serif;background:repeating-linear-gradient(var(--pitch) 0 130px,var(--pitch2) 130px 260px)}
+.wrap{max-width:720px;margin:auto;padding:0 16px;position:relative}
+/* Pitch markings: touchlines, corner arcs, halfway line, penalty and goal areas */
+:root{--mark:#ffffff6b;--edge:6px}body{position:relative;container-type:inline-size}.wrap{z-index:0}
+body:before,body:after{content:"";position:absolute;inset:var(--edge);pointer-events:none}body:before{border:2px solid var(--mark)}
+body:after{--arc:#0000 20px,var(--mark) 21px 22px,#0000 23px;background:radial-gradient(circle at 0 0,var(--arc)),radial-gradient(circle at 100% 0,var(--arc)),radial-gradient(circle at 0 100%,var(--arc)),radial-gradient(circle at 100% 100%,var(--arc))}
+.half{position:relative}.half:before,.box:before,.box:after{content:"";position:absolute;left:50%;transform:translateX(-50%);z-index:-1;pointer-events:none}
+.half:before{top:50%;width:calc(100cqw - 2*var(--edge));height:2px;background:var(--mark)}
+.box:before,.box:after{display:none;border:2px solid var(--mark)}
+@media(min-width:900px){:root{--edge:18px}
+.box:before,.box:after{display:block}.box:before{width:min(90cqw,1080px)}.box:after{width:760px}
+header.box:before{top:var(--edge);bottom:-150px;border-top:0}header.box:after{top:var(--edge);bottom:-34px;border-top:0}
+footer.box:before{top:-190px;bottom:var(--edge);border-bottom:0}footer.box:after{top:-60px;bottom:var(--edge);border-bottom:0}}
+header{position:relative;text-align:center;color:var(--chalk);padding:26px 0 22px}header p{margin:14px 0 0;font-size:19px;font-weight:600}header #when{font-size:15px;font-weight:400;margin-top:4px}
+h1{margin:0}h2{font-size:24px;line-height:1.2;margin:36px 0 12px;color:var(--chalk);letter-spacing:-.01em}p{margin:0 0 12px}.dim{color:var(--dim);font-size:15px}
+.board{max-width:500px;margin:0 auto;background:var(--case);border-radius:22px 22px 14px 14px;padding:14px 14px 10px;position:relative;box-shadow:0 14px 0 -6px #0b2f16}
+.board:before{content:"";position:absolute;left:50%;top:-13px;width:120px;height:26px;margin-left:-60px;border:7px solid var(--case);border-radius:14px;z-index:-1}
+header .board,.res .board{z-index:0}header .board{max-width:600px}.board svg{display:block;width:100%;height:auto;background:#0c0e0f;border-radius:6px}
+.names{display:flex;justify-content:space-between;gap:16px;color:#fff;font-weight:600;padding:9px 6px 0;line-height:1.25}.names span:last-child{text-align:right}.names small{display:block;font-size:13px;font-weight:500}.names span:first-child small{color:#ff9a91}.names span:last-child small{color:var(--on)}
+.card{background:var(--paper);border-radius:12px;padding:20px}
+label{display:block;font-weight:700;margin:18px 0 6px}label:first-child{margin-top:0}label .dim{font-weight:400}
+input{width:100%;font:inherit;color:inherit;background:var(--field);border:2px solid #7d8f80;border-radius:8px;padding:11px 12px}input:disabled{opacity:.6}
+.pick{position:relative}.menu{position:absolute;z-index:5;left:0;right:0;top:100%;background:var(--paper);border:2px solid #7d8f80;border-radius:8px;margin-top:3px;max-height:300px;overflow:auto;box-shadow:0 10px 26px #0004}.menu p{padding:10px 12px;margin:0}
+.menu div{padding:8px 12px;cursor:pointer;display:flex;align-items:center;gap:10px}.menu div .dim{margin-left:auto;white-space:nowrap}.menu div[aria-selected=true],.menu div:hover{background:#dcebd8}
+.shirt{flex:none;width:30px;height:30px}
+button{font:inherit;font-weight:700;border-radius:8px;border:2px solid var(--deep);background:var(--paper);color:var(--deep);padding:10px 16px;cursor:pointer}
+button.main{background:var(--deep);color:#fff;width:100%;margin-top:22px;padding:14px;font-size:19px}button.main:hover{background:#0f381b}button.main:active{transform:translateY(2px)}button.small{padding:5px 12px;font-size:15px}button:disabled{opacity:.6;cursor:default}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
+.tags{display:flex;flex-wrap:wrap;gap:8px}.tags:not(:empty){margin-top:8px}.tag{background:#dcebd8;border-radius:8px;padding:4px 4px 4px 8px;display:flex;align-items:center;gap:8px;font-weight:600}.tag button{border:0;background:none;padding:4px 10px}
+.res{padding-top:16px}.back{display:block;margin:0 0 30px;min-height:44px}main{scroll-margin-top:16px}.res .card{margin-top:22px}.verdict{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}
+.warn{background:var(--warn2);color:var(--warn);border-radius:8px;padding:10px 12px;margin:10px 0;font-size:15px}
+.row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}.row .shirt{width:44px;height:44px;grid-row:1/3}
+.who{font-weight:700;line-height:1.25}.who small{display:block;font-weight:400;color:var(--dim);font-size:14px}.pts{text-align:right;font-weight:800;font-size:23px;line-height:1.1;font-variant-numeric:tabular-nums}.pts small{display:block;font-weight:400;font-size:13px;color:var(--dim)}
+.bar{grid-column:2/4;height:9px;background:var(--field);border-radius:5px;overflow:hidden;margin-top:7px}.bar i{display:block;height:100%;background:#2f9150;border-radius:5px}.row.me .bar i{background:#d8443a}
+.fx{grid-column:2/4;display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;font-size:13px;font-weight:600;align-items:center}.fx b{padding:2px 7px;border-radius:5px;background:#e3e7e1}.fx .d1,.fx .d2{background:#bfe5c5}.fx .d4{background:#ffd0b8}.fx .d5{background:#a92f27;color:#fff}.fx span{font-weight:400;color:var(--dim)}
+.track{border-top:1px solid var(--line);padding-top:14px}li{margin-bottom:9px}li:last-child{margin:0}footer{color:var(--chalk);font-size:15px;margin-top:32px;padding-bottom:40px;position:relative}
+.trk{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);margin:0}.trk:first-child{border:0}
+.team{border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:18px}.join{display:flex;gap:8px}.join input{min-width:0}.join button{flex:none}.team p{margin:8px 0 0}details{margin-top:10px;font-size:15px}summary{cursor:pointer;font-weight:600;color:var(--deep)}details ol{padding-left:20px;margin:10px 0}details li{margin-bottom:5px}code{font:inherit;background:var(--field);padding:1px 5px;border-radius:4px;display:inline-block;max-width:100%;overflow-wrap:anywhere}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.top button{flex:none}.top b{font-size:20px;line-height:1.2}.squad{background:repeating-linear-gradient(var(--pitch) 0 46px,var(--pitch2) 46px 92px);border-radius:10px;padding:8px 4px;margin:12px 0 0}.line{display:flex;justify-content:center}
+.man{flex:0 1 20%;min-width:0;border:0;background:none;color:#fff;padding:5px 2px;font-size:13px;font-weight:600;line-height:1.25;border-radius:8px;display:flex;flex-direction:column;align-items:center}.man span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.man small{font-size:12px;font-weight:400}.man:hover{background:#0003}.man[aria-pressed=true]{background:#fff;color:var(--ink)}
+.idea{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line)}.idea small{display:block;color:var(--dim)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(prefers-reduced-motion:reduce){button.main:active{transform:none}}
+</style></head><body><div class="wrap">
+<header class="box"><h1><span class="sr">Stick or Swap</span><div class="board" id="hero" aria-hidden="true"></div></h1><p id="tag">A free transfer checker for {{who}}</p><p id="when">Loading player data</p></header>
+<main><div class="card half"><section class="team" id="team"></section><form id="form">
+<label for="out">Player to sell</label><div class="pick"><input id="out" role="combobox" aria-expanded="false" autocomplete="off" placeholder="Start typing a name"></div><div class="tags" id="outTag"></div>
+<label for="in">Players to bring in <span class="dim">(up to 3, or leave empty for suggestions)</span></label><div class="pick"><input id="in" role="combobox" aria-expanded="false" autocomplete="off" placeholder="Start typing a name"></div><div class="tags" id="inTags"></div>
+<label for="bank">Money in the bank (£m)</label><input id="bank" type="number" inputmode="decimal" min="0" max="50" step="0.1" value="0.0">
+<button class="main" id="go">Compare</button></form></div>
+<section id="result" aria-live="polite"></section>
+<section id="saved"></section>
+<h2>How good is it?</h2>
+<div class="card" id="proof">{{proof}}</div>
+</main><footer class="box"><p id="foot">{{foot}}</p></footer></div>
+<script>
+const $=i=>document.getElementById(i),POS={1:'Goalkeeper',2:'Defender',3:'Midfielder',4:'Forward'},gid='{{gid}}',G={{G}},isF=gid=='fpl',KEY='sos-saved'+(isF?'':'-'+gid),Cap=s=>s[0].toUpperCase()+s.slice(1);
+let CLOSE=3,H=5;const NUM=['','one','two','three','four','five'],over=()=>H==1?`in ${G.W}${D.gw}`:H<5?`over the next ${NUM[H]} ${G.wk}s`:`over the next five ${G.wk}s`;
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const norm=s=>s.replace(/ø/gi,'o').replace(/ß/g,'ss').replace(/ł/gi,'l').replace(/đ/gi,'d').replace(/ı/g,'i').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/['’]/g,'');
+// 5x7 dot-matrix letters for the substitution board: one string per letter, rows split by /
+const F={S:'01111/10000/10000/01110/00001/00001/11110',T:'11111/00100/00100/00100/00100/00100/00100',I:'111/010/010/010/010/010/111',C:'01110/10001/10000/10000/10000/10001/01110',K:'10001/10010/10100/11000/10100/10010/10001',W:'10001/10001/10001/10101/10101/11011/10001',A:'01110/10001/10001/11111/10001/10001/10001',P:'11110/10001/10001/11110/10000/10000/10000',O:'01110/10001/10001/10001/10001/10001/01110',R:'11110/10001/10001/11110/10100/10010/10001',M:'10001/11011/10101/10101/10001/10001/10001',Y:'10001/10001/01010/00100/00100/00100/00100',B:'11110/10001/10001/11110/10001/10001/11110',E:'11111/10000/10000/11110/10000/10000/11111','.':'0/0/0/0/0/0/1',' ':'00/00/00/00/00/00/00',0:'01110/10001/10011/10101/11001/10001/01110',1:'010/110/010/010/010/010/111',2:'01110/10001/00001/00110/01000/10000/11111',3:'11110/00001/00001/01110/00001/00001/11110',4:'00010/00110/01010/10010/11111/00010/00010',5:'11111/10000/11110/00001/00001/10001/01110',6:'00110/01000/10000/11110/10001/10001/01110',7:'11111/00001/00010/00100/01000/01000/01000',8:'01110/10001/10001/01110/10001/10001/01110',9:'01110/10001/10001/01111/00001/00010/01100'};
+const wide=s=>[...s].reduce((n,c)=>n+F[c].split('/')[0].length+1,0)-1;
+// Dots light up in turn by script. Per-dot CSS animations left some dark in Safari on iPhone.
+function led(parts,COLS=47,ROWS=20){let dots=[];const N='http://www.w3.org/2000/svg',s=document.createElementNS(N,'svg');s.setAttribute('viewBox',`0 0 ${COLS} ${ROWS}`);
+ const mk=(x,y,c,d)=>{const o=document.createElementNS(N,'circle');o.setAttribute('cx',x+.5);o.setAttribute('cy',y+.5);o.setAttribute('r',c?.42:.3);o.setAttribute('fill',c||'#24292b');if(c)dots.push([o,d]);s.append(o)};
+ for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)mk(x,y);
+ parts.forEach(([txt,color,y,align])=>{let x=align>=0?align:align=='l'?2:align=='r'?COLS-2-wide(txt):Math.floor((COLS-wide(txt))/2);for(const ch of txt){const g=F[ch].split('/');g.forEach((row,j)=>[...row].forEach((v,i)=>v=='1'&&mk(x+i,y+j,color,(x+i)*11+(y>9?180:0))));x+=g[0].length+1}});
+ if(!matchMedia('(prefers-reduced-motion:reduce)').matches){dots.forEach(([o])=>o.setAttribute('visibility','hidden'));const t0=Date.now(),tick=()=>{const e=Date.now()-t0;dots=dots.filter(([o,d])=>d>e||(o.removeAttribute('visibility'),false));if(dots.length)setTimeout(tick,25)};setTimeout(tick,25)}return s}
+const RED='#ff5a4d',GREEN='#5cf08a',AMBER='#ffc94d';
+// Plain shirts in club colours: body, sleeves
+const KIT={ARS:['#d9232e','#fff'],AVL:['#7a1f3d','#9cc7e8'],BOU:['#c8102e','#161616'],BRE:['#e03a3e','#fff'],BHA:['#1b5fc1','#fff'],CHE:['#1d3f9e','#1d3f9e'],COV:['#8cc4ea','#8cc4ea'],CRY:['#1f4fa3','#c8283c'],EVE:['#1d459b','#1d459b'],FUL:['#fff','#161616'],HUL:['#f29a1f','#161616'],IPS:['#2a55b0','#fff'],LEE:['#fff','#fff'],LIV:['#c4142b','#c4142b'],MCI:['#7fb9e6','#7fb9e6'],MUN:['#d3202f','#d3202f'],NEW:['#222','#fff'],NFO:['#cf1f2f','#cf1f2f'],TOT:['#fff','#1b2752'],SUN:['#dc2430','#fff'],
+MNU:['#d3202f','#d3202f'],WHU:['#7a263a','#9cc7e8'],BIR:['#1f4db3','#1f4db3'],CHA:['#d3202f','#fff'],BUR:['#7a263a','#9cc7e8'],BRC:['#d3202f','#fff'],LEI:['#1f4db3','#1f4db3'],SHU:['#d9232e','#fff'],SOU:['#d9232e','#fff'],WAT:['#f6d743','#161616'],WOL:['#f2a93b','#161616'],
+MFF:['#8cc4ea','#fff'],HAM:['#1f8a4c','#fff'],IKS:['#1f4db3','#161616'],GBG:['#1f4db3','#fff'],IFE:['#f6d743','#161616'],BKH:['#f6d743','#161616'],DIF:['#8cc4ea','#1b2752'],KFF:['#d3202f','#d3202f'],AIK:['#222','#222'],MAIF:['#f6d743','#161616'],HBK:['#2a55b0','#2a55b0'],DEG:['#d3202f','#fff'],BP:['#222','#d3202f'],'ÖIS':['#d3202f','#1f4db3'],VSK:['#1f8a4c','#fff'],GAIS:['#1f8a4c','#161616']};
+function shirt(t){const [b,s]=KIT[D.teams[t][0]]||['#8a968c','#8a968c'],N='http://www.w3.org/2000/svg',v=document.createElementNS(N,'svg');v.setAttribute('viewBox','0 0 40 40');v.setAttribute('class','shirt');v.setAttribute('aria-hidden','true');
+ [['M13 5 3 11 7 20 12 17V9ZM27 5 37 11 33 20 28 17V9Z',s],['M13 5C16 9 24 9 27 5L29 9V35H11V9Z',b]].forEach(([d,f])=>{const p=document.createElementNS(N,'path');p.setAttribute('d',d);p.setAttribute('fill',f);p.setAttribute('stroke','#16241a');p.setAttribute('stroke-width','1.4');p.setAttribute('stroke-linejoin','round');v.append(p)});return v}
+const money=c=>G.sign+(c/10).toFixed(1)+'m';let D,by={},sell=null,buy=[];
+const SCRIPT='https://script.google.com/macros/s/AKfycbzZB5eQzD5Z8uWE-PMYwsDL-615VnmZ6tUEMM5pcNNpSaN6TAQqYN8juuNasmKyOjnr/exec',TKEY='sos-team';let team=null;
+const price=p=>team?.sell[p.id]??p.c,owned=p=>!!team&&p.id in team.sell,clubs=t=>team?team.men.filter(p=>p.t==t).length:0;
+// With a team loaded: is there room for him at his club (three at most) once the seller has gone?
+const room=(p,out)=>!team||!owned(out)||clubs(p.t)-(out.t==p.t)<3;
+const mem=v=>{try{if(v===undefined)return localStorage.getItem(TKEY);v===null?localStorage.removeItem(TKEY):localStorage.setItem(TKEY,v)}catch(e){}return null};
+let askN=0;function ask(id){return new Promise((ok,no)=>{const n='sosTeam'+(++askN),s=document.createElement('script'),end=(f,x)=>{clearTimeout(w);s.remove();window[n]=()=>{};f(x)};const w=setTimeout(()=>end(no,'slow'),30000);window[n]=d=>d&&d.success?end(ok,d):end(no,/not found/i.test(d&&d.error)?'none':'fail');s.onerror=()=>end(no,'fail');s.src=SCRIPT+'?action=getMyTeam&entry='+id+'&callback='+n;document.head.append(s)})}
+function whichTeam(q){q=q.trim();const url=q.match(/entry\/(\d+)/);if(url)return{id:url[1]};if(/^\d+$/.test(q))return{id:q};const n=norm(q),L=D.league||[];if(!n)return{msg:'Type your team name or ID first.'};
+ let m=L.filter(x=>norm(x[0].trim())==n);if(!m.length)m=L.filter(x=>norm(x[0]).includes(n));if(m.length==1)return{id:m[0][1]};
+ return m.length?{msg:'Which one: '+m.slice(0,4).map(x=>x[0]).join(', ')+'?'}:{msg:'No team in Attanasio\'s Army has that name. FPL has no name search, so any other team needs its ID.',help:true}}
+function teamForm(msg,help,val){const T=$('team');T.replaceChildren();const l=el('label','','Your {{name}} team ');l.htmlFor='tid';l.append(el('span','dim','(optional)'));const f=el('form','join'),i=el('input'),b=el('button','','Load');i.id='tid';i.autocomplete='off';i.placeholder='Team name or ID';i.value=val||'';f.append(i,b);T.append(l,f);
+ T.append(msg?el('p','warn',msg):el('p','dim','Fills in your squad, bank and selling prices. Names work for Attanasio\'s Army; everyone else needs their ID.'));if(msg)T.lastChild.setAttribute('role','alert');
+ const d=el('details'),o=el('ol');d.open=!!help;d.append(el('summary','','Where do I find my team ID?'));[['Open ','fantasy.premierleague.com',' in a web browser and log in. The app doesn\'t show the ID.'],['Go to Points.'],['Look at the web address: ','…/entry/1234567/event/'+D.current,'. The number after "entry" is your ID.']].forEach(x=>{const li=el('li','',x[0]);if(x[1])li.append(el('code','',x[1]),x[2]);o.append(li)});d.append(o,el('p','dim','You can also paste the whole address in the box.'));T.append(d);
+ f.onsubmit=e=>{e.preventDefault();const w=whichTeam(i.value);w.id?loadTeam(w.id,i.value):teamForm(w.msg,w.help,i.value)}}
+function man(id){if(by[id])return by[id];const z=(D.rest||{})[id];return z?{id:+id,n:z[0],t:z[1],p:z[2],c:z[3],pts:z[4],v:0,x:0,a:100,w:'',fx:[],none:1}:null}
+async function loadTeam(id,typed){$('team').replaceChildren(el('p','dim','Loading your team from FPL'));try{const r=await ask(id),men=r.picks.map(k=>man(k.id));if(men.length!=15||men.some(x=>!x))throw 'fail';team={name:r.teamName,gw:r.squadGW,chip:r.activeChip,bank:r.bank,men,sell:Object.fromEntries(r.picks.map(k=>[k.id,k.sell]))};mem(String(id));sell=null;buy=[];$('bank').value=(r.bank/10).toFixed(1);$('result').replaceChildren();showTeam();tags()}
+ catch(e){team=null;teamForm(e=='none'?'FPL has no team with that ID. Check the number.':'FPL didn\'t send that team. Try again in a minute, or pick players by hand below.',e=='none',typed||String(id));tags()}}
+function showTeam(){const T=$('team'),h=el('div','top'),c=el('button','small','Change team');c.type='button';c.onclick=()=>{team=null;sell=null;buy=[];mem(null);$('bank').value='0.0';$('result').replaceChildren();teamForm();tags();$('tid').focus()};h.append(el('b','',team.name),c);
+ const q=el('div','squad');q.id='squad';T.replaceChildren(h,el('p','dim','Tap the player you\'d sell, or check the whole team.'),q,el('p','dim',`Your squad at the GW${team.gw} deadline. Transfers you've made since then don't show.`+(team.chip=='freehit'&&team.gw==D.current?' You played a Free Hit, so this may not be your real squad.':'')));
+ [1,2,3,4].forEach(k=>{const l=el('div','line');team.men.filter(p=>p.p==k).forEach(p=>{const b=el('button','man');b.type='button';b.dataset.id=p.id;b.title=p.n;b.append(shirt(p.t),el('span','',p.n),el('small','',money(price(p))));b.onclick=()=>{const same=sell==p;sell=same?null:p;buy=buy.filter(x=>sell&&x.p==p.p&&room(x,p));tags()};l.append(b)});q.append(l)})}
+// Points from the best legal XI: 1 keeper, at least 3 defenders, 2 midfielders and 1 forward
+const val=p=>p.r||p.v;
+function eleven(men){const g=k=>men.filter(p=>p.p==k).map(val).sort((a,b)=>b-a),[G,A,B,C]=[1,2,3,4].map(g),s=a=>a.reduce((x,y)=>x+y,0);return s([G[0],...A.slice(0,3),...B.slice(0,2),C[0]])+s([...A.slice(3),...B.slice(2),...C.slice(1)].sort((a,b)=>b-a).slice(0,4))}
+function whole(){const base=eleven(team.men),bank=Math.round((parseFloat($('bank').value)||0)*10),ideas=[];team.men.forEach(o=>{let best=null;D.players.forEach(p=>{if(p.p!=o.p||owned(p)||p.a<75||p.c>price(o)+bank||!room(p,o))return;const g=eleven(team.men.map(x=>x==o?p:x))-base;if(!best||g>best.g)best={o,p,g}});if(best&&best.g>CLOSE)ideas.push(best)});ideas.sort((a,b)=>b.g-a.g);
+ const box=el('div','res'),c=el('div','card');box.append(c);$('result').replaceChildren(box);if(!ideas.length){c.append(el('p','verdict','Stick. Save the transfer.'),el('p','','No single swap you can afford adds more than '+CLOSE+' points to your best XI over the next five gameweeks.'));const b=el('div','board');b.setAttribute('aria-hidden','true');b.append(led([['STICK',RED,7]]));box.prepend(b);show(box);return}
+ const t=ideas[0];box.prepend(board('SWAP',t.p,t.o));c.append(el('p','verdict',`Swap ${t.o.n} for ${t.p.n}.`),el('p','',`The best single swap for your team. It adds ${t.g.toFixed(1)} projected points to your best XI over the next five gameweeks.`),el('p','dim','When this was replayed on past gameweeks, teams gained a bit under half of what was projected.'),el('p','dim',ideas.length>1?'Pick one, not all: each uses the same money and transfer.':'No other swap adds more than '+CLOSE+' points.'));
+ ideas.slice(0,5).forEach(x=>{const r=el('div','idea'),w=el('span'),b=el('button','small','Details');w.append(el('b','',x.o.n+' to '+x.p.n),el('small','','+'+x.g.toFixed(1)+' over five gameweeks, '+money(x.p.c)));b.type='button';b.setAttribute('aria-label','Details: '+x.o.n+' to '+x.p.n);b.onclick=()=>{sell=x.o;buy=[x.p];tags();via=true;compare()};r.append(w,b);c.append(r)});show(box)}
+const glide=b=>b.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});let via=false;
+function show(box){const b=el('button','small back',via?'‹ Back to best swaps':team?'‹ Back to my team':'‹ Back to my players');b.type='button';b.onclick=()=>{if(team){sell=null;buy=[];tags()}if(via){via=false;whole();return}$('result').replaceChildren();glide(document.querySelector('main'));$('go').focus({preventScroll:true})};box.prepend(b);glide(box)}
+const store={get(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}},set(v){try{localStorage.setItem(KEY,JSON.stringify(v.slice(0,20)));return true}catch(e){return false}}};
+function picker(input,filter,done){let list=[],at=0,menu=null;const close=()=>{menu?.remove();menu=null;input.setAttribute('aria-expanded','false')};
+ const draw=()=>{close();const q=norm(input.value.trim());if(!q||!D)return;list=D.players.filter(p=>filter(p)&&(p.s.includes(q))).sort((a,b)=>(norm(b.n).startsWith(q)-norm(a.n).startsWith(q))||b.o-a.o).slice(0,8);
+  menu=el('div','menu');menu.setAttribute('role','listbox');if(!list.length)menu.append(el('p','dim',`No match. ${Cap(G.he)} may not have played enough this season, or be in another position.`));
+  list.forEach((p,i)=>{const d=el('div');d.setAttribute('role','option');d.setAttribute('aria-selected',i==at);d.append(shirt(p.t),el('span','',p.n),el('span','dim',D.teams[p.t][0]+' '+POS[p.p].toLowerCase()+' '+money(p.c)));d.onpointerdown=e=>{e.preventDefault();take(p)};menu.append(d)});input.parentNode.append(menu);input.setAttribute('aria-expanded','true')};
+ const take=p=>{input.value='';close();done(p)};input.oninput=()=>{at=0;draw()};input.onblur=close;
+ input.onkeydown=e=>{if(!menu)return;if(e.key=='ArrowDown'){at=Math.min(at+1,list.length-1);draw();e.preventDefault()}else if(e.key=='ArrowUp'){at=Math.max(at-1,0);draw();e.preventDefault()}else if(e.key=='Enter'&&list[at]){e.preventDefault();take(list[at])}else if(e.key=='Escape')close()}}
+function tag(p,drop){const t=el('span','tag'),b=el('button','','×');b.type='button';b.setAttribute('aria-label','Remove '+p.n);b.onclick=drop;t.append(shirt(p.t),p.n+', '+D.teams[p.t][0]+' '+money(p==sell?price(p):p.c),b);return t}
+function tags(){$('outTag').replaceChildren(...(sell?[tag(sell,()=>{sell=null;buy=[];tags()})]:[]));$('inTags').replaceChildren(...buy.map(p=>tag(p,()=>{buy=buy.filter(x=>x!=p);tags()})));$('in').disabled=buy.length>=3;$('out').placeholder=team?'Type a name or tap a shirt':'Start typing a name';$('go').textContent=team&&!sell?'Check my whole team':buy.length?'Compare':sell?'Find replacements':'Compare';document.querySelectorAll('.man').forEach(b=>b.setAttribute('aria-pressed',!!sell&&sell.id==b.dataset.id))}
+function table(rows){const o=el('div'),max=Math.max(...rows.map(p=>p.v),1);o.append(el('p','dim','Points are projections for '+G.W+D.gw+(H>1?' to '+G.W+(D.gw+H-1):'')+': an average of what could happen. Greener fixtures are easier.'));
+ rows.forEach(p=>{const r=el('div','row'+(p==sell?' me':'')),w=el('div','who',p.n),q=el('div','pts',p.v.toFixed(1)),b=el('div','bar'),i=el('i'),f=el('div','fx');
+  w.append(el('small','',(p==sell?'Selling, ':'')+D.teams[p.t][1]+', '+money(p==sell?price(p):p.c)+(p.k?', on penalties':'')));if(H>1)q.append(el('small','',p.x.toFixed(1)+' in '+G.W+D.gw));i.style.width=Math.max(3,100*p.v/max)+'%';b.append(i);
+  p.fx.slice(0,5).forEach(x=>{const c=el('b','d'+x[3],x[1]+(x[2]?' (H)':' (A)'));c.title=G.W+x[0]+', difficulty '+x[3]+' of 5';f.append(c)});r.append(shirt(p.t),w,q,b,f);o.append(r)});return o}
+function board(word,b,sell_){const sell=sell_||seller();const d=el('div','board');d.setAttribute('aria-hidden','true');d.append(led([[word,word=='SWAP'?GREEN:word=='STICK'?RED:AMBER,2],[sell.v.toFixed(1),RED,11,'l'],[b.v.toFixed(1),GREEN,11,'r']]));
+ const n=el('div','names'),x=el('span','',sell.n),y=el('span','',b.n);const L={SWAP:['Off','On'],STICK:['Keep','Leave'],MAYBE:['Selling','Buying']}[word];x.prepend(el('small','',L[0]));y.prepend(el('small','',L[1]));n.append(x,y);d.append(n);return d}
+const seller=()=>sell;
+function compare(){const R=$('result');R.replaceChildren();if(!sell&&team){whole();return}if(!sell){$('out').focus();R.append(el('p','warn','Pick a player to sell first.'));return}
+ const budget=price(sell)+Math.round((parseFloat($('bank').value)||0)*10),chosen=buy.length>0;let rows=chosen?buy.slice():D.players.filter(p=>p.p==sell.p&&p!=sell&&p.c<=budget&&p.a>=75&&!owned(p)&&room(p,sell));rows.sort((a,b)=>b.v-a.v);if(!chosen)rows=rows.slice(0,5);
+ const c=el('div','card'),box=el('div','res');box.append(c);R.append(box);
+ if(!rows.length){c.append(el('p','','Nobody fits that budget and has played enough to project.'));return}
+ const ok=rows.filter(p=>p.c<=budget),b=ok[0];if(!b){c.append(el('p','verdict','You can\'t afford '+(rows.length>1?'any of these':rows[0].n)+'.'),table([...rows,sell]));return}
+ const g=+(b.v-sell.v).toFixed(1);let v,s;
+ if(g<=0){v='Stick with '+sell.n+'.';s=`${Cap(G.he)} projects ${sell.v} ${over()}. ${b.n} projects ${b.v}.`}
+ else if(g<=CLOSE){v='Stick. It\'s too close to call.';s=`${b.n} projects ${b.v} ${over()}, against ${sell.v} for ${sell.n}.`}
+ else{v=`Swap ${sell.n} for ${b.n}.`;s=`${b.n} projects ${b.v} ${over()}, against ${sell.v} for ${sell.n}. Good use of a free transfer.`}
+ const back=ok.filter(p=>p.r&&p.r-sell.v>CLOSE).sort((a,b)=>b.r-a.r)[0];
+ if(g>CLOSE&&sell.r&&b.v-sell.r<=CLOSE){v=`It depends whether ${sell.n} is back.`;s=`On recent minutes, ${b.n} projects ${b.v} ${over()}, against ${sell.v} for ${sell.n}. If ${sell.n} starts the next game, there's little in it.`}
+ else if(chosen&&g<=CLOSE&&back){v=`It depends whether ${back.n} starts.`;s=`On recent minutes, stick: ${sell.n} projects ${sell.v} ${over()}, against ${back.v} for ${back.n}. If ${back.n} starts the next game, the swap looks better.`}
+ box.prepend(board(v.startsWith('Swap')?'SWAP':v.startsWith('Stick')?'STICK':'MAYBE',b));c.append(el('p','verdict',v),el('p','',s));if(!chosen)c.append(el('p','dim','These are the best five you can afford, up to '+money(budget)+'.'));[...rows,sell].filter(p=>p.w).forEach(p=>c.append(el('p','warn',p.n+': '+p.w)));
+ [...rows,sell].filter(p=>p.m).forEach(p=>c.append(el('p','warn',`${p.n} has missed a recent match, which lowers ${G.his} projection. Check whether ${G.he}'s fit before you decide.`)));
+ [...rows,sell].filter(p=>p.r).forEach(p=>c.append(el('p','warn',`${p.n} has missed recent games, which lowers ${G.his} projection. If ${G.he} starts the next one, expect nearer ${p.r.toFixed(1)} over five gameweeks, going by similar players this season.`)));
+ if(sell.none)c.append(el('p','warn',sell.n+' has hardly played, so there\'s no projection for '+G.him+'. '+Cap(G.he)+'\'s counted as zero.'));rows.filter(p=>!room(p,sell)).forEach(p=>c.append(el('p','warn',p.n+' would be your fourth '+D.teams[p.t][1]+' player. '+G.name+' allows three.')));
+ rows.filter(p=>p.c>budget).forEach(p=>c.append(el('p','warn',p.n+' is '+money(p.c-budget)+' over your budget.')));if(D.free)c.append(el('p','dim',D.free==D.gw?`Transfers are unlimited this ${G.wk}, so swap as many as you like.`:H==1?`Transfers are unlimited in ${G.W}${D.free}, so a swap now only counts for ${G.W}${D.gw}. One-week picks have gained very little, so treat this as a tie-breaker.`:`This counts up to ${G.W}${D.gw+H-1}, because transfers are unlimited in ${G.W}${D.free}.`));c.append(table([...rows,sell]));
+ const tr=el('div','track');if(g>CLOSE&&isF)tr.append(el('p','dim',sell.a<75?'He may not play, so a 4-point hit could be justified.':'A 4-point hit usually isn\'t worth it. Past swaps gained about 3 points on average.'));
+ if(g>CLOSE&&!isF)tr.append(el('p','dim','Use a free transfer for this. Paying points for an extra one usually isn\'t worth it.'));
+ if(!team&&gid!='wsl')tr.append(el('p','dim','Check that you\'ll have no more than three players from one club, and that your selling price matches the price shown.'));
+ if(gid=='wsl')tr.append(el('p','dim','Check that you\'ll have no more than three players from one club. WSL Fantasy sells a player for what you paid, so if her price has changed, put the difference in the bank box.'));
+ const k=el('button','small','Save this swap and track it');k.type='button';k.onclick=()=>{const l=store.get();l.unshift({o:sell.id,on:sell.n,op:sell.pts,i:b.id,in:b.n,ip:b.pts,gw:D.gw,d:Date.now()});k.textContent=store.set(l)?'Saved':'This browser won\'t save it';k.disabled=true;saved()};tr.append(k);c.append(tr);show(box)}
+function saved(){const S=$('saved');S.replaceChildren();const l=store.get();if(!l.length)return;S.append(el('h2','','Swaps you\'re tracking'));const c=el('div','card');S.append(c);
+ l.forEach((x,n)=>{const a=by[x.i],b=by[x.o],p=el('p','trk'),q=el('span');let t;if(!a||!b)t='one of them is no longer listed';else if(D.current<x.gw)t='waiting for '+G.W+x.gw;else{const g=(a.pts-x.ip)-(b.pts-x.op);t=g>0?`${g} point${g==1?'':'s'} better off so far`:g<0?`${-g} point${g==-1?'':'s'} worse off so far`:'level so far'}
+  q.append(el('b','',x.on+' to '+x.in),el('br'),t[0].toUpperCase()+t.slice(1)+(D.current<x.gw?'':', since '+G.W+x.gw));p.append(q);const r=el('button','small','Remove');r.onclick=()=>{const m=store.get();m.splice(n,1);store.set(m);saved()};p.append(r);c.append(p)})}
+
+if(!isF){$('team').remove()}
+function off(d){$('when').textContent='';$('form').replaceChildren(el('p','verdict',d.off=='season'?'Full time. Back in the spring.':'Nearly there.'),el('p','',d.off=='season'?`The ${d.year} Allsvenskan season has finished, so there's nothing to swap yet.`:'The season has started, but there aren\'t enough matches to go on yet.'),el('p','','Swap checks open from round 6, because the first five rounds are too few to judge players on.'))}
+// Old ?game= links, from when one page held every game
+{const m=/[?&]game=(wsl|allsvenskan)\b/.exec(location.search);if(m&&isF)location.replace(m[1])}
+$('hero').append(led([['STICK',RED,3,3],['OR',AMBER,3,34],['SWAP',GREEN,3,49]],75,13));
+picker($('out'),()=>true,p=>{sell=p;buy=buy.filter(b=>b.p==p.p&&b!=p);tags();$('in').focus()});
+picker($('in'),p=>sell?p.p==sell.p&&p!=sell&&!buy.includes(p)&&!owned(p):false,p=>{buy.push(p);tags()});
+$('in').onfocus=()=>{if(!sell)$('out').focus()};$('form').onsubmit=e=>{e.preventDefault();via=false;compare()};
+fetch((location.pathname.startsWith('/site')?'/site/':'')+G.data,{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{if(d.off){off(d);return}D=d;H=isF?Math.min(5,39-d.gw):d.to-d.gw+1;if(!isF)CLOSE=Math.max(1,3*H/5);d.players.forEach(p=>{p.s=norm(p.f+' '+p.n);p.o=+p.o;by[p.id]=p});
+ const f=x=>new Date(x).toLocaleString([],{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});$('when').textContent=`${Cap(G.wk)} ${d.gw}, deadline ${f(d.deadline)}. Data from ${f(d.updated)}.`+(Date.now()-new Date(d.updated)>2*864e5?' This is out of date, so don\'t rely on it.':'');saved();if(!isF){tags();return}const m=mem();m&&/^\d+$/.test(m)?loadTeam(m):teamForm();tags()})
+ .catch(()=>{$('when').textContent='Player data couldn\'t be loaded. Try again later.';$('go').disabled=true});
+</script></body></html>

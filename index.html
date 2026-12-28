@@ -1,8 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Stick or Swap: transfer checker for FPL managers</title><meta name="description" content="A free transfer checker for FPL managers. Pick a player to sell and see whether to stick or swap.">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Stick or Swap"><meta property="og:title" content="Stick or Swap: free FPL transfer checker"><meta property="og:description" content="Should you make that transfer? Load your FPL team or pick a player, and see whether to stick or swap.">
-<meta property="og:url" content="https://onrbert0364-sudo.github.io/stick-or-swap/"><meta property="og:image" content="https://onrbert0364-sudo.github.io/stick-or-swap/preview.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Substitution board reading Stick or Swap, on a football pitch">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Stick or Swap"><meta property="og:title" content="Stick or Swap: free FPL transfer checker"><meta property="og:description" content="Should you make that transfer? Load your FPL team or pick a player, and see whether to stick or swap."><meta property="og:url" content="https://onrbert0364-sudo.github.io/stick-or-swap/"><meta property="og:image" content="https://onrbert0364-sudo.github.io/stick-or-swap/preview.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Substitution board reading Stick or Swap, on a football pitch">
 <meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://onrbert0364-sudo.github.io/stick-or-swap/">
 <link rel="icon" href="data:,">
 <style>
@@ -45,7 +44,6 @@ button.main{background:var(--deep);color:#fff;width:100%;margin-top:22px;padding
 .fx{grid-column:2/4;display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;font-size:13px;font-weight:600;align-items:center}.fx b{padding:2px 7px;border-radius:5px;background:#e3e7e1}.fx .d1,.fx .d2{background:#bfe5c5}.fx .d4{background:#ffd0b8}.fx .d5{background:#a92f27;color:#fff}.fx span{font-weight:400;color:var(--dim)}
 .track{border-top:1px solid var(--line);padding-top:14px}li{margin-bottom:9px}li:last-child{margin:0}footer{color:var(--chalk);font-size:15px;margin-top:32px;padding-bottom:40px;position:relative}
 .trk{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);margin:0}.trk:first-child{border:0}
-#games{display:flex;justify-content:center;gap:8px;margin-top:16px;flex-wrap:wrap}#games a{color:#fff;font-weight:700;text-decoration:none;padding:9px 16px;border-radius:999px;border:2px solid #ffffffa6;background:var(--deep)}#games a:hover{background:#0f381b}#games a[aria-current]{background:#fff;color:var(--deep);border-color:#fff}
 .team{border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:18px}.join{display:flex;gap:8px}.join input{min-width:0}.join button{flex:none}.team p{margin:8px 0 0}details{margin-top:10px;font-size:15px}summary{cursor:pointer;font-weight:600;color:var(--deep)}details ol{padding-left:20px;margin:10px 0}details li{margin-bottom:5px}code{font:inherit;background:var(--field);padding:1px 5px;border-radius:4px;display:inline-block;max-width:100%;overflow-wrap:anywhere}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px}.top button{flex:none}.top b{font-size:20px;line-height:1.2}.squad{background:repeating-linear-gradient(var(--pitch) 0 46px,var(--pitch2) 46px 92px);border-radius:10px;padding:8px 4px;margin:12px 0 0}.line{display:flex;justify-content:center}
 .man{flex:0 1 20%;min-width:0;border:0;background:none;color:#fff;padding:5px 2px;font-size:13px;font-weight:600;line-height:1.25;border-radius:8px;display:flex;flex-direction:column;align-items:center}.man span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.man small{font-size:12px;font-weight:400}.man:hover{background:#0003}.man[aria-pressed=true]{background:#fff;color:var(--ink)}
@@ -53,7 +51,7 @@ button.main{background:var(--deep);color:#fff;width:100%;margin-top:22px;padding
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(prefers-reduced-motion:reduce){button.main:active{transform:none}}
 </style></head><body><div class="wrap">
-<header class="box"><h1><span class="sr">Stick or Swap</span><div class="board" id="hero" aria-hidden="true"></div></h1><p id="tag">A free transfer checker for FPL managers</p><p id="when">Loading player data</p><nav id="games" aria-label="Choose your game"></nav></header>
+<header class="box"><h1><span class="sr">Stick or Swap</span><div class="board" id="hero" aria-hidden="true"></div></h1><p id="tag">A free transfer checker for FPL managers</p><p id="when">Loading player data</p></header>
 <main><div class="card half"><section class="team" id="team"></section><form id="form">
 <label for="out">Player to sell</label><div class="pick"><input id="out" role="combobox" aria-expanded="false" autocomplete="off" placeholder="Start typing a name"></div><div class="tags" id="outTag"></div>
 <label for="in">Players to bring in <span class="dim">(up to 3, or leave empty for suggestions)</span></label><div class="pick"><input id="in" role="combobox" aria-expanded="false" autocomplete="off" placeholder="Start typing a name"></div><div class="tags" id="inTags"></div>
@@ -69,15 +67,7 @@ button.main{background:var(--deep);color:#fff;width:100%;margin-top:22px;padding
 <li>It uses minutes, expected goals and assists, defensive points, bonus and fixtures. It doesn't know about rotation hints or press conferences.</li></ul></div>
 </main><footer class="box"><p id="foot">Free, and made by a fan. Not affiliated with or endorsed by the Premier League or Fantasy Premier League. Your team ID and saved swaps stay in this browser. Loading a team asks FPL for it through a small Google script.</p></footer></div>
 <script>
-const $=i=>document.getElementById(i),POS={1:'Goalkeeper',2:'Defender',3:'Midfielder',4:'Forward'},GAMES={
-fpl:{tab:'FPL',name:'FPL',data:'data.json',who:'FPL managers',wk:'gameweek',W:'GW',last:38,he:'he',him:'him',his:'his',sign:'£'},
-wsl:{tab:'WSL',name:'WSL Fantasy',data:'data-wsl.json',who:'WSL Fantasy managers',wk:'matchweek',W:'MW',last:26,he:'she',him:'her',his:'her',sign:'£',
- proof:['Replayed on Matchweeks 5 to 13 of 2026/27, swaps chosen this way gained about 5 points over five matchweeks. 64% came out ahead and 33% behind.','That leans on one player: O. Hurtré was a quarter of the picks. Without her the gain was under 2 points, and 53% came out ahead.','Swaps chosen on recent form gained about 1 point, and 55% came out ahead.','A swap only counts until the next matchweek with unlimited transfers. Over a single matchweek the gain was just 0.3 points.','It uses minutes, goals, shots on target, assists, key passes, bonus and fixtures. It can\'t load your squad: WSL Fantasy keeps teams behind a login.'],
- foot:'Free, and made by a fan. Not affiliated with or endorsed by WSL Football or WSL Fantasy. Saved swaps stay in this browser.'},
-allsvenskan:{tab:'Allsvenskan',name:'Allsvenskan Fantasy',data:'data-allsvenskan.json',who:'Allsvenskan Fantasy managers',wk:'round',W:'R',last:30,he:'he',him:'him',his:'his',sign:'',
- proof:['Replayed over rounds 6 to 30 of 2026, swaps chosen this way gained about 3 points over five rounds. 56% came out ahead and 41% behind.','Swaps chosen on recent form gained almost nothing, and 47% came out ahead.','It uses minutes, goals, assists, key passes, bonus and fixtures. The game doesn\'t publish expected goals, so it\'s less sure of itself than the FPL version.'],
- foot:'Free, and made by a fan. Not affiliated with or endorsed by Allsvenskan or Allsvenskan Fantasy. Saved swaps stay in this browser.'}};
-const gk=new URLSearchParams(location.search).get('game'),gid=Object.hasOwn(GAMES,gk||'')?gk:'fpl',G=GAMES[gid],isF=gid=='fpl',KEY='sos-saved'+(isF?'':'-'+gid),Cap=s=>s[0].toUpperCase()+s.slice(1);
+const $=i=>document.getElementById(i),POS={1:'Goalkeeper',2:'Defender',3:'Midfielder',4:'Forward'},gid='fpl',G={"name": "FPL", "data": "data.json", "wk": "gameweek", "W": "GW", "he": "he", "him": "him", "his": "his", "sign": "£"},isF=gid=='fpl',KEY='sos-saved'+(isF?'':'-'+gid),Cap=s=>s[0].toUpperCase()+s.slice(1);
 let CLOSE=3,H=5;const NUM=['','one','two','three','four','five'],over=()=>H==1?`in ${G.W}${D.gw}`:H<5?`over the next ${NUM[H]} ${G.wk}s`:`over the next five ${G.wk}s`;
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const norm=s=>s.replace(/ø/gi,'o').replace(/ß/g,'ss').replace(/ł/gi,'l').replace(/đ/gi,'d').replace(/ı/g,'i').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/['’]/g,'');
@@ -167,9 +157,11 @@ function compare(){const R=$('result');R.replaceChildren();if(!sell&&team){whole
 function saved(){const S=$('saved');S.replaceChildren();const l=store.get();if(!l.length)return;S.append(el('h2','','Swaps you\'re tracking'));const c=el('div','card');S.append(c);
  l.forEach((x,n)=>{const a=by[x.i],b=by[x.o],p=el('p','trk'),q=el('span');let t;if(!a||!b)t='one of them is no longer listed';else if(D.current<x.gw)t='waiting for '+G.W+x.gw;else{const g=(a.pts-x.ip)-(b.pts-x.op);t=g>0?`${g} point${g==1?'':'s'} better off so far`:g<0?`${-g} point${g==-1?'':'s'} worse off so far`:'level so far'}
   q.append(el('b','',x.on+' to '+x.in),el('br'),t[0].toUpperCase()+t.slice(1)+(D.current<x.gw?'':', since '+G.W+x.gw));p.append(q);const r=el('button','small','Remove');r.onclick=()=>{const m=store.get();m.splice(n,1);store.set(m);saved()};p.append(r);c.append(p)})}
-$('tag').textContent='A free transfer checker for '+G.who;for(const k in GAMES){const a=el('a','',GAMES[k].tab);a.href=k=='fpl'?'./':'?game='+k;if(k==gid)a.setAttribute('aria-current','page');$('games').append(a)}
-if(!isF){$('team').remove();document.title='Stick or Swap: transfer checker for '+G.who;$('foot').textContent=G.foot;const u=el('ul');u.style.cssText='padding-left:20px;margin:0';G.proof.forEach(x=>u.append(el('li','',x)));$('proof').replaceChildren(u)}
+
+if(!isF){$('team').remove()}
 function off(d){$('when').textContent='';$('form').replaceChildren(el('p','verdict',d.off=='season'?'Full time. Back in the spring.':'Nearly there.'),el('p','',d.off=='season'?`The ${d.year} Allsvenskan season has finished, so there's nothing to swap yet.`:'The season has started, but there aren\'t enough matches to go on yet.'),el('p','','Swap checks open from round 6, because the first five rounds are too few to judge players on.'))}
+// Old ?game= links, from when one page held every game
+{const m=/[?&]game=(wsl|allsvenskan)\b/.exec(location.search);if(m&&isF)location.replace(m[1])}
 $('hero').append(led([['STICK',RED,3,3],['OR',AMBER,3,34],['SWAP',GREEN,3,49]],75,13));
 picker($('out'),()=>true,p=>{sell=p;buy=buy.filter(b=>b.p==p.p&&b!=p);tags();$('in').focus()});
 picker($('in'),p=>sell?p.p==sell.p&&p!=sell&&!buy.includes(p)&&!owned(p):false,p=>{buy.push(p);tags()});
